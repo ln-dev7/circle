@@ -531,6 +531,9 @@ export function AgentConversation({
    onExpand,
    placeholder,
    className,
+   toolbar,
+   onAsk,
+   emptyTitle = 'Try Circle Agent',
 }: {
    chatId: string | null;
    onChatChange: (chatId: string) => void;
@@ -541,6 +544,11 @@ export function AgentConversation({
    onExpand?: () => void;
    placeholder?: string;
    className?: string;
+   /** Rendered right above the composer (Workbench modes and pickers). */
+   toolbar?: React.ReactNode;
+   /** Called after each user prompt (e.g. Workbench Code mode starts a build). */
+   onAsk?: (text: string) => void;
+   emptyTitle?: string;
 }) {
    const { chats, sendMessage } = useAgentChatStore();
    const { issues } = useIssuesStore();
@@ -579,6 +587,7 @@ export function AgentConversation({
       });
       if (result.chatId !== chatId) onChatChange(result.chatId);
       runAgent(result.chatId, result.assistantMessageId, reply, text, steps);
+      onAsk?.(text);
    };
 
    const chips = [
@@ -592,7 +601,7 @@ export function AgentConversation({
             {!chat || chat.messages.length === 0 ? (
                <div className="flex h-full flex-col items-center justify-center gap-1 py-6 text-center">
                   <AgentPattern className="w-56" />
-                  <p className="mt-1 text-sm font-medium">Try Circle Agent</p>
+                  <p className="mt-1 text-sm font-medium">{emptyTitle}</p>
                   <p className="text-xs text-muted-foreground">
                      Ask anything or tell Circle what you need
                   </p>
@@ -638,6 +647,7 @@ export function AgentConversation({
             )}
          </div>
          <div className="p-3 pt-1">
+            {toolbar}
             <AgentComposer
                onSend={ask}
                running={running}

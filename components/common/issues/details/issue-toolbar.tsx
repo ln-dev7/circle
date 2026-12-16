@@ -34,7 +34,7 @@ function Shortcut({ keys }: { keys: string[] }) {
  * Issue page quick actions (top right): copy URL / ID / git branch name with
  * Linear's shortcuts (⌘⇧, / ⌘. / ⌘⇧.) and the Agent panel toggle.
  */
-export function IssueToolbar({ issue }: { issue: Issue }) {
+export function IssueToolbar({ issue, hideAgent }: { issue: Issue; hideAgent?: boolean }) {
    const url = () => `${window.location.origin}${window.location.pathname}`;
    const branch = branchNameFor(issue);
 
@@ -87,7 +87,7 @@ export function IssueToolbar({ issue }: { issue: Issue }) {
                </TooltipContent>
             </Tooltip>
          ))}
-         <AgentHeaderButton />
+         {!hideAgent && <AgentHeaderButton />}
       </div>
    );
 }
