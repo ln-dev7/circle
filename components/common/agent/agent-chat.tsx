@@ -1,5 +1,7 @@
 'use client';
 
+import { AssistantMessage } from './agent-conversation';
+import { runAgent } from './agent-runner';
 import { InlineText } from '@/components/common/issues/details/content-blocks';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -155,7 +157,6 @@ function ChatComposer({
  */
 export default function AgentChat() {
    const { chats, activeChatId, sendMessage } = useAgentChatStore();
-   const stream = useStreamReply();
    const [bannerDismissed, setBannerDismissed] = useState(false);
    const [examplesDismissed, setExamplesDismissed] = useState(false);
    const scrollRef = useRef<HTMLDivElement>(null);
@@ -167,8 +168,9 @@ export default function AgentChat() {
    }, [activeChat?.messages]);
 
    const handleSend = (input: string) => {
-      const { chatId, assistantMessageId, reply } = sendMessage(input);
-      stream(chatId, assistantMessageId, reply);
+      const steps = ['Searched the workspace', 'Read recent issues and projects'];
+      const { chatId, assistantMessageId, reply } = sendMessage(input, { steps });
+      runAgent(chatId, assistantMessageId, reply, input, steps);
    };
 
    /* ------------------------------- Hero ------------------------------- */
@@ -257,10 +259,14 @@ export default function AgentChat() {
                            <Bot className="size-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                           <AgentMessageBody
-                              content={message.content}
-                              streaming={message.streaming}
-                           />
+                           {message.phase ? (
+                              <AssistantMessage chatId={activeChat.id} message={message} />
+                           ) : (
+                              <AgentMessageBody
+                                 content={message.content}
+                                 streaming={message.streaming}
+                              />
+                           )}
                         </div>
                      </div>
                   )

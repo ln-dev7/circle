@@ -113,7 +113,7 @@ export function AgentRichText({ content }: { content: string }) {
    );
 }
 
-function AssistantMessage({
+export function AssistantMessage({
    chatId,
    message,
    onRetry,

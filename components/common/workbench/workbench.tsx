@@ -9,12 +9,9 @@ import {
    DropdownMenuItem,
    DropdownMenuLabel,
    DropdownMenuSeparator,
-   DropdownMenuShortcut,
    DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { AgentScope } from '@/mock-data/agent-context';
 import { projects } from '@/mock-data/projects';
 import { useAgentChatStore } from '@/store/agent-chat-store';
@@ -26,23 +23,20 @@ import {
    ChevronDown,
    Cloud,
    CloudOff,
-   Copy,
    Laptop,
    MessageSquare,
-   MoreHorizontal,
    PanelRight,
-   Pencil,
    Search,
    SlidersHorizontal,
    Sparkles,
    SquarePen,
    SquareTerminal,
-   Trash2,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { WorkbenchIssuePanel } from './workbench-issue-panel';
+import { ChatMenu } from '@/components/common/agent/chat-menu';
 
 type Mode = 'chat' | 'code';
 
@@ -64,89 +58,6 @@ function Orb({ className }: { className?: string }) {
             className
          )}
       />
-   );
-}
-
-function ChatMenu({ chatId }: { chatId: string }) {
-   const { chats, renameChat, deleteChat } = useAgentChatStore();
-   const chat = chats.find((entry) => entry.id === chatId);
-   const [renaming, setRenaming] = useState(false);
-   const [title, setTitle] = useState('');
-   if (!chat) return null;
-   return (
-      <>
-         <Dialog open={renaming} onOpenChange={setRenaming}>
-            <DialogContent className="sm:max-w-sm">
-               <DialogHeader>
-                  <DialogTitle>Rename chat</DialogTitle>
-               </DialogHeader>
-               <form
-                  className="flex flex-col gap-3"
-                  onSubmit={(event) => {
-                     event.preventDefault();
-                     if (!title.trim()) return;
-                     renameChat(chat.id, title.trim());
-                     setRenaming(false);
-                     toast.success('Chat renamed');
-                  }}
-               >
-                  <Input
-                     autoFocus
-                     value={title}
-                     onChange={(event) => setTitle(event.target.value)}
-                  />
-                  <Button type="submit">Save</Button>
-               </form>
-            </DialogContent>
-         </Dialog>
-         <DropdownMenu>
-            <DropdownMenuTrigger
-               className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground outline-none"
-               aria-label="Chat actions"
-            >
-               <MoreHorizontal className="size-4" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-52">
-               <DropdownMenuItem
-                  onClick={() => {
-                     setTitle(chat.title);
-                     setRenaming(true);
-                  }}
-               >
-                  <Pencil className="size-4" /> Rename…
-                  <DropdownMenuShortcut>⇧R</DropdownMenuShortcut>
-               </DropdownMenuItem>
-               <DropdownMenuItem
-                  onClick={async () => {
-                     const markdown = chat.messages
-                        .map((message) =>
-                           message.role === 'user' ? `**You:** ${message.content}` : message.content
-                        )
-                        .join('\n\n');
-                     try {
-                        await navigator.clipboard.writeText(`# ${chat.title}\n\n${markdown}`);
-                        toast.success('Chat copied as Markdown');
-                     } catch {
-                        toast.error('Could not access the clipboard');
-                     }
-                  }}
-               >
-                  <Copy className="size-4" /> Copy as Markdown
-               </DropdownMenuItem>
-               <DropdownMenuSeparator />
-               <DropdownMenuItem
-                  className="text-red-500 focus:text-red-500"
-                  onClick={() => {
-                     deleteChat(chat.id);
-                     toast.success('Chat deleted');
-                  }}
-               >
-                  <Trash2 className="size-4" /> Delete
-                  <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
-               </DropdownMenuItem>
-            </DropdownMenuContent>
-         </DropdownMenu>
-      </>
    );
 }
 

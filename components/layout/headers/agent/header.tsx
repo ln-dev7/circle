@@ -1,5 +1,6 @@
 'use client';
 
+import { ChatMenu } from '@/components/common/agent/chat-menu';
 import { Button } from '@/components/ui/button';
 import {
    DropdownMenu,
@@ -39,6 +40,7 @@ export default function Header() {
                   ))}
                </DropdownMenuContent>
             </DropdownMenu>
+            {activeChat && <ChatMenu chatId={activeChat.id} />}
          </div>
          <Button size="xs" variant="ghost" onClick={startNewChat} aria-label="Start a new chat">
             <Plus className="size-4" />
