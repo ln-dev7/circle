@@ -40,48 +40,38 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
          </SidebarContent>
          <SidebarFooter>
             <div className="w-full flex flex-col gap-2">
-               <p className="text-center text-[11px] text-muted-foreground">
-                  BaseUI code on{' '}
-                  <Link
-                     href="https://pro.lndevui.com/templates/circle-baseui"
-                     target="_blank"
-                     rel="noopener noreferrer"
-                     className="underline hover:text-foreground transition-colors"
-                  >
-                     Square UI Pro
-                  </Link>
-               </p>
                {open && (
                   <div className="group/sidebar relative flex flex-col gap-2 rounded-lg border p-4 text-sm w-full">
                      <div
                         className="absolute top-2.5 right-2 z-10 cursor-pointer"
                         onClick={() => setOpen(!open)}
                         role="button"
+                        aria-label="Dismiss"
                      >
                         <X className="size-4" />
                      </div>
                      <div className="text-balance text-lg font-semibold leading-tight group-hover/sidebar:underline">
-                        Open-source layouts by lndev-ui
+                        Shadcn Pages
                      </div>
                      <div>
-                        Collection of beautifully crafted open-source layouts UI built with
-                        shadcn/ui.
+                        34 free shadcn/ui landing pages that don&apos;t look like shadcn. Open
+                        source, MIT.
                      </div>
                      <Link
                         target="_blank"
                         rel="noreferrer"
                         className="absolute inset-0"
-                        href="https://square.lndev.me"
+                        href="https://free.shadcnpages.dev"
                      >
-                        <span className="sr-only">Square by lndev-ui</span>
+                        <span className="sr-only">Shadcn Pages by lndev-ui</span>
                      </Link>
                      <Button size="sm" className="w-full">
                         <Link
-                           href="https://square.lndev.me"
+                           href="https://free.shadcnpages.dev"
                            target="_blank"
                            rel="noopener noreferrer"
                         >
-                           square.lndev.me
+                           free.shadcnpages.dev
                         </Link>
                      </Button>
                   </div>
