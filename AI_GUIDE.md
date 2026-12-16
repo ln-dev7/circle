@@ -137,6 +137,7 @@ Two flavors live side by side and expose hook-shaped APIs:
 | `build-store.ts` | Zustand | Build agents, simulated build sessions (steps, log, PR), auto-build | ✅ |
 | `pulse-store.ts` | Zustand (persisted) | Pulse frequency, filters, hidden / unsubscribed, reactions, comments | ✅ |
 | `workbench-store.ts` | Zustand | Workbench issue tabs | UI state |
+| `reactions-store.ts` | Zustand (persisted) | Your reactions per target, emoji usage, skin tone | ✅ |
 
 ⚠️ Truly mutable state: **issues**, **notifications**, **project updates** and
 **agent chats**. The Projects, Teams and Members tables read directly from
@@ -341,6 +342,13 @@ Each feature is self-contained under `components/common/<feature>` + its header 
   (`workbench-issue-panel.tsx`, `store/workbench-store.ts`, `?issue=` deep link); in Code mode
   with an environment, prompting on an open issue starts a build. Chat menu
   (`agent/chat-menu.tsx`): rename, copy as Markdown, delete with confirmation.
+- **Reactions & emoji picker** (`components/common/reactions/` + `mock-data/emojis.ts` +
+  `store/reactions-store.ts`) — `EmojiPicker`: search by name / keyword / shortcode, category
+  tabs that scroll to their section, "Frequently used" from your history, skin tones, hover
+  preview with `:shortcode:` and keyboard navigation. `ReactionBar targetId base` renders
+  reaction pills (click toggles yours, tooltip lists who reacted) plus the picker; targets are
+  namespaced (`issue:LNUI-703`, `issue:LNUI-703:comment:a4`, `pulse:…`, `project-update:…`,
+  `review:…`, `agent:…`). Your reactions and picker preferences are persisted.
 - **Workspace Home** (`components/common/home/workspace-home.tsx` + `app/[orgId]/home/`) —
   personal dashboard: greeting, issue counters, focus issues, current cycle, led projects,
   recent documents, latest release and the newest Pulse updates.
