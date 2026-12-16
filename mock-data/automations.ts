@@ -239,3 +239,48 @@ export const workspaceAutomations: Automation[] = [
 
 /** Free credits left on the workspace plan (header badge). */
 export const automationCredits = 1020;
+
+export interface AutomationRun {
+   id: string;
+   daysAgo: number;
+   result: 'success' | 'skipped' | 'failed';
+   summary: string;
+   identifier?: string;
+   durationSec: number;
+}
+
+const runSummaries: Record<AutomationRun['result'], string[]> = {
+   success: ['Action completed', 'Posted the summary', 'Updated the issue', 'Routed to the owner'],
+   skipped: ['Conditions not met', 'Nothing new since last run'],
+   failed: ['Integration timed out', 'Missing permission on the channel'],
+};
+
+/** Deterministic run history of an automation (newest first). */
+export function getAutomationRuns(automation: Automation, identifiers: string[]): AutomationRun[] {
+   let seed = 0;
+   for (let i = 0; i < automation.id.length; i++)
+      seed = (seed * 31 + automation.id.charCodeAt(i)) >>> 0;
+   const count = Math.min(automation.runs, 12);
+   return Array.from({ length: count }, (_, index) => {
+      const value = (seed + index * 2654435761) >>> 0;
+      const result: AutomationRun['result'] =
+         value % 10 === 0 ? 'failed' : value % 4 === 0 ? 'skipped' : 'success';
+      const options = runSummaries[result];
+      return {
+         id: `${automation.id}-run-${index}`,
+         daysAgo: (automation.lastRunDaysAgo ?? 0) + index * (1 + (value % 3)),
+         result,
+         summary: options[value % options.length],
+         identifier:
+            result === 'success' && identifiers.length > 0
+               ? identifiers[value % identifiers.length]
+               : undefined,
+         durationSec: 4 + (value % 90),
+      };
+   });
+}
+
+/** Default agent instructions shown in the editor, per template. */
+export function getAutomationInstructions(automation: Automation): string {
+   return `When “${automation.trigger.label}” happens: ${automation.description.replace(/\.$/, '')}. Then ${automation.action.label.toLowerCase()}. Keep messages short and link every issue you mention.`;
+}

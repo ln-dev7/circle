@@ -44,6 +44,8 @@ import {
    UserRoundPlus,
    Workflow,
 } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -81,7 +83,7 @@ const STEP_ICONS: Record<Exclude<AutomationStep['kind'], 'slack'>, LucideIcon> =
    'comment': MessageSquare,
 };
 
-function StepIcon({ step }: { step: AutomationStep }) {
+export function StepIcon({ step }: { step: AutomationStep }) {
    if (step.kind === 'slack') {
       const Slack = INTEGRATION_LOGOS.slack;
       return <Slack className="size-3.5" />;
@@ -129,6 +131,7 @@ function TemplateCard({ template }: { template: AutomationTemplate }) {
 
 function AutomationRow({ automation, editable }: { automation: Automation; editable?: boolean }) {
    const { toggle, remove } = useAutomationsStore();
+   const { orgId } = useParams<{ orgId: string }>();
    const template = automationTemplates.find((entry) => entry.id === automation.templateId);
    const Icon = template ? CARD_ICONS[template.icon] : Workflow;
    return (
@@ -137,7 +140,12 @@ function AutomationRow({ automation, editable }: { automation: Automation; edita
             <Icon className={cn('size-4', template?.accent ?? 'text-muted-foreground')} />
          </span>
          <div className="flex flex-col gap-1 min-w-0 flex-1">
-            <span className="text-sm font-medium truncate">{automation.name}</span>
+            <Link
+               href={`/${orgId}/automation/${automation.id}`}
+               className="text-sm font-medium truncate hover:underline"
+            >
+               {automation.name}
+            </Link>
             <Flow trigger={automation.trigger} action={automation.action} />
          </div>
          <span className="hidden md:block w-28 text-xs text-muted-foreground">
