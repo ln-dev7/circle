@@ -36,6 +36,7 @@ import {
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { runAgent, stopAgent } from './agent-runner';
+import { ReactionBar } from '@/components/common/reactions/reaction-bar';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Rendering                                 */
@@ -214,6 +215,7 @@ export function AssistantMessage({
                      <RotateCcw className="size-3.5" />
                   </Button>
                )}
+               <ReactionBar targetId={`agent:${chatId}:${message.id}`} className="ml-1" />
             </div>
          )}
       </div>

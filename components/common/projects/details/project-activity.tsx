@@ -1,5 +1,6 @@
 'use client';
 
+import { ReactionBar } from '@/components/common/reactions/reaction-bar';
 import { ContentBlocks } from '@/components/common/issues/details/content-blocks';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,7 @@ function UpdateCard({ update }: { update: ProjectUpdate }) {
          <div className="mt-2 text-sm leading-relaxed">
             <ContentBlocks blocks={update.blocks} />
          </div>
+         <ReactionBar className="mt-3" targetId={`project-update:${update.id}`} />
       </div>
    );
 }
@@ -158,7 +160,9 @@ export default function ProjectActivity({ projectId }: ProjectActivityProps) {
                   <textarea
                      value={text}
                      onChange={(event) => setText(event.target.value)}
-                     placeholder={mode === 'update' ? 'Write a project update…' : 'Leave a comment…'}
+                     placeholder={
+                        mode === 'update' ? 'Write a project update…' : 'Leave a comment…'
+                     }
                      className="mt-3 w-full min-h-24 resize-y bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                   />
 
@@ -167,7 +171,8 @@ export default function ProjectActivity({ projectId }: ProjectActivityProps) {
                         <div className="flex gap-6">
                            <span className="w-20">Priority</span>
                            <span>
-                              No priority → <span className="text-foreground">{project.priority.name}</span>
+                              No priority →{' '}
+                              <span className="text-foreground">{project.priority.name}</span>
                            </span>
                         </div>
                         <div className="flex gap-6">
@@ -202,7 +207,11 @@ export default function ProjectActivity({ projectId }: ProjectActivityProps) {
                         Write with Agent
                      </Button>
                      <div className="flex items-center gap-2">
-                        <Button variant="ghost" size="icon" className="size-7 text-muted-foreground">
+                        <Button
+                           variant="ghost"
+                           size="icon"
+                           className="size-7 text-muted-foreground"
+                        >
                            <Paperclip className="size-4" />
                         </Button>
                         <Button size="xs" onClick={handlePost} disabled={text.trim() === ''}>

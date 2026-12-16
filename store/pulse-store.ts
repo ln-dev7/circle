@@ -12,8 +12,6 @@ interface PulseState {
    hiddenIds: string[];
    unsubscribed: string[];
    readAll: boolean;
-   /** Reactions the current user added: updateId → emojis. */
-   myReactions: Record<string, string[]>;
    /** Comments posted from the feed: updateId → comments. */
    comments: Record<string, PulseComment[]>;
    setFrequency: (frequency: PulseFrequency) => void;
@@ -24,7 +22,6 @@ interface PulseState {
    unhide: (id: string) => void;
    toggleSubscription: (subjectId: string) => void;
    markAllRead: () => void;
-   toggleReaction: (updateId: string, emoji: string) => void;
    addComment: (updateId: string, comment: PulseComment) => void;
 }
 
@@ -39,7 +36,6 @@ export const usePulseStore = create<PulseState>()(
          hiddenIds: [],
          unsubscribed: [],
          readAll: false,
-         myReactions: {},
          comments: {},
          setFrequency: (frequency) => set({ frequency }),
          confirmFrequency: () => set({ frequencyConfirmed: true }),
@@ -60,18 +56,6 @@ export const usePulseStore = create<PulseState>()(
                   : [...state.unsubscribed, subjectId],
             })),
          markAllRead: () => set({ readAll: true }),
-         toggleReaction: (updateId, emoji) =>
-            set((state) => {
-               const current = state.myReactions[updateId] ?? [];
-               return {
-                  myReactions: {
-                     ...state.myReactions,
-                     [updateId]: current.includes(emoji)
-                        ? current.filter((entry) => entry !== emoji)
-                        : [...current, emoji],
-                  },
-               };
-            }),
          addComment: (updateId, comment) =>
             set((state) => ({
                comments: {

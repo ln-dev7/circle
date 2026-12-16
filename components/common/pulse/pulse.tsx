@@ -1,5 +1,6 @@
 'use client';
 
+import { ReactionBar } from '@/components/common/reactions/reaction-bar';
 import { ContentBlocks } from '@/components/common/issues/details/content-blocks';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -33,7 +34,6 @@ import {
    Link2,
    MessageSquare,
    MoreHorizontal,
-   SmilePlus,
    TrendingDown,
    TrendingUp,
    Zap,
@@ -50,7 +50,6 @@ const TAB_LABELS: Record<(typeof TABS)[number], string> = {
    'popular': 'Popular',
    'recent': 'Recent',
 };
-const EMOJIS = ['👍', '❤️', '🎉', '🚀', '👀', '🙏'];
 
 const timeLabel = (hours: number) =>
    hours < 1
@@ -137,27 +136,10 @@ function Changes({ changes }: { changes: PulseChange[] }) {
 }
 
 function UpdatePost({ update, orgId }: { update: PulseUpdate; orgId: string }) {
-   const {
-      myReactions,
-      toggleReaction,
-      comments,
-      addComment,
-      hide,
-      unhide,
-      unsubscribed,
-      toggleSubscription,
-   } = usePulseStore();
+   const { comments, addComment, hide, unhide, unsubscribed, toggleSubscription } = usePulseStore();
    const [threadOpen, setThreadOpen] = useState(false);
    const [draft, setDraft] = useState('');
-   const mine = myReactions[update.id] ?? [];
    const allComments = [...update.comments, ...(comments[update.id] ?? [])];
-   const reactions = Object.entries(
-      EMOJIS.reduce<Record<string, number>>((acc, emoji) => {
-         const count = (update.reactions[emoji] ?? 0) + (mine.includes(emoji) ? 1 : 0);
-         if (count > 0) acc[emoji] = count;
-         return acc;
-      }, {})
-   );
    const subscribed = !unsubscribed.includes(update.subject.id);
    const href = subjectHref(orgId, update.subject);
 
@@ -253,42 +235,7 @@ function UpdatePost({ update, orgId }: { update: PulseUpdate; orgId: string }) {
                <MessageSquare className="size-3.5" />
                {allComments.length > 0 && allComments.length}
             </Button>
-            {reactions.map(([emoji, count]) => (
-               <button
-                  key={emoji}
-                  onClick={() => toggleReaction(update.id, emoji)}
-                  className={cn(
-                     'flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors',
-                     mine.includes(emoji)
-                        ? 'border-indigo-400/60 bg-indigo-500/10'
-                        : 'hover:bg-accent/60'
-                  )}
-               >
-                  {emoji} <span className="tabular-nums">{count}</span>
-               </button>
-            ))}
-            <Popover>
-               <PopoverTrigger
-                  className="rounded-full p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-                  aria-label="Add reaction"
-               >
-                  <SmilePlus className="size-4" />
-               </PopoverTrigger>
-               <PopoverContent align="start" className="w-auto p-1.5 flex gap-1">
-                  {EMOJIS.map((emoji) => (
-                     <button
-                        key={emoji}
-                        onClick={() => toggleReaction(update.id, emoji)}
-                        className={cn(
-                           'rounded-md px-1.5 py-1 text-lg hover:bg-accent',
-                           mine.includes(emoji) && 'bg-accent'
-                        )}
-                     >
-                        {emoji}
-                     </button>
-                  ))}
-               </PopoverContent>
-            </Popover>
+            <ReactionBar targetId={`pulse:${update.id}`} base={update.reactions} size="md" />
          </div>
 
          {threadOpen && (

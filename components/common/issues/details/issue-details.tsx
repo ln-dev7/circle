@@ -2,7 +2,10 @@
 
 import { getIssueDetail } from '@/mock-data/issue-details';
 import { useIssuesStore } from '@/store/issues-store';
-import { Paperclip, Plus, SmilePlus } from 'lucide-react';
+import { Paperclip, Plus } from 'lucide-react';
+import { ReactionBar } from '@/components/common/reactions/reaction-bar';
+import { toast } from 'sonner';
+import { useRef } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
@@ -22,6 +25,7 @@ export default function IssueDetails() {
    const { orgId, issueId } = useParams<{ orgId: string; issueId: string }>();
    const { issues } = useIssuesStore();
    const { openPanel } = useRightPanelStore();
+   const fileRef = useRef<HTMLInputElement>(null);
 
    const issue = useMemo(
       () => issues.find((candidate) => candidate.identifier === issueId),
@@ -62,13 +66,25 @@ export default function IssueDetails() {
                </div>
 
                {/* Quick actions */}
-               <div className="flex items-center gap-3 mt-6 text-muted-foreground">
-                  <button className="hover:text-foreground" aria-label="Add reaction">
-                     <SmilePlus className="size-4" />
-                  </button>
-                  <button className="hover:text-foreground" aria-label="Attach file">
+               <div className="flex items-center gap-2 mt-6 text-muted-foreground">
+                  <ReactionBar targetId={`issue:${issue.identifier}`} size="md" side="bottom" />
+                  <button
+                     className="rounded-full p-1 hover:bg-accent hover:text-foreground"
+                     aria-label="Attach file"
+                     onClick={() => fileRef.current?.click()}
+                  >
                      <Paperclip className="size-4" />
                   </button>
+                  <input
+                     ref={fileRef}
+                     type="file"
+                     className="hidden"
+                     onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) toast.success(`${file.name} attached to ${issue.identifier}`);
+                        event.target.value = '';
+                     }}
+                  />
                </div>
 
                {/* Sub-issues */}
@@ -115,7 +131,7 @@ export default function IssueDetails() {
 
                <div className="border-t border-border/60 mt-8" />
 
-               <ActivityFeed activity={detail.activity} />
+               <ActivityFeed activity={detail.activity} scopeId={issue.identifier} />
             </div>
          </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { ReactionBar } from '@/components/common/reactions/reaction-bar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { Review, ReviewFileCategory } from '@/mock-data/reviews';
@@ -102,6 +103,11 @@ export function ReviewOverview({ review }: { review: Review }) {
                         </li>
                      ))}
                   </ul>
+                  <ReactionBar
+                     targetId={`review:${review.id}`}
+                     base={review.id.length % 2 === 0 ? { '🚀': 2, '👀': 1 } : { '👍': 3 }}
+                     side="bottom"
+                  />
                </div>
 
                <div className="flex flex-col gap-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { ReactionBar } from '@/components/common/reactions/reaction-bar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { ActivityItem } from '@/mock-data/issue-details';
@@ -12,7 +13,6 @@ import {
    PenLine,
    Plus,
    RefreshCcw,
-   SmilePlus,
    Tag,
    Unlock,
 } from 'lucide-react';
@@ -45,7 +45,13 @@ function EventRow({ item }: { item: Extract<ActivityItem, { kind: 'event' }> }) 
    );
 }
 
-function CommentCard({ item }: { item: Extract<ActivityItem, { kind: 'comment' }> }) {
+function CommentCard({
+   item,
+   scopeId,
+}: {
+   item: Extract<ActivityItem, { kind: 'comment' }>;
+   scopeId: string;
+}) {
    return (
       <div className="my-2 rounded-lg border border-border/60 bg-container p-3.5">
          <div className="flex items-center gap-2 mb-1.5">
@@ -59,19 +65,11 @@ function CommentCard({ item }: { item: Extract<ActivityItem, { kind: 'comment' }
          <div className="text-sm [&_p]:my-1.5">
             <ContentBlocks blocks={item.body} />
          </div>
-         <div className="flex items-center gap-1.5 mt-1">
-            {item.reactions?.map((reaction) => (
-               <span
-                  key={reaction.emoji}
-                  className="inline-flex items-center gap-1 text-xs bg-accent/60 border border-border/60 rounded-full px-2 py-0.5"
-               >
-                  {reaction.emoji} {reaction.count}
-               </span>
-            ))}
-            <button className="text-muted-foreground hover:text-foreground">
-               <SmilePlus className="size-3.5" />
-            </button>
-         </div>
+         <ReactionBar
+            className="mt-1"
+            targetId={`issue:${scopeId}:comment:${item.id}`}
+            base={item.reactions}
+         />
       </div>
    );
 }
@@ -80,7 +78,14 @@ function CommentCard({ item }: { item: Extract<ActivityItem, { kind: 'comment' }
  * Issue activity: interleaved events and comments, plus a local
  * comment composer (comments are kept in memory only).
  */
-export function ActivityFeed({ activity }: { activity: ActivityItem[] }) {
+export function ActivityFeed({
+   activity,
+   scopeId = 'issue',
+}: {
+   activity: ActivityItem[];
+   /** Issue identifier, used to key reactions on comments. */
+   scopeId?: string;
+}) {
    const [items, setItems] = useState<ActivityItem[]>(activity);
    const [draft, setDraft] = useState('');
    const currentUser = users[0];
@@ -115,7 +120,7 @@ export function ActivityFeed({ activity }: { activity: ActivityItem[] }) {
                item.kind === 'event' ? (
                   <EventRow key={item.id} item={item} />
                ) : (
-                  <CommentCard key={item.id} item={item} />
+                  <CommentCard key={item.id} item={item} scopeId={scopeId} />
                )
             )}
          </div>
