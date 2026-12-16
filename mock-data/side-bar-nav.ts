@@ -1,5 +1,8 @@
 import {
    Bot,
+   Hammer,
+   Activity,
+   Files,
    GitPullRequestArrow,
    Inbox,
    FolderKanban,
@@ -38,6 +41,21 @@ export const inboxItems = [
       name: 'Agent',
       url: '/lndev-ui/agent',
       icon: Bot,
+   },
+   {
+      name: 'Workbench',
+      url: '/lndev-ui/workbench',
+      icon: Hammer,
+   },
+   {
+      name: 'Pulse',
+      url: '/lndev-ui/pulse',
+      icon: Activity,
+   },
+   {
+      name: 'Documents',
+      url: '/lndev-ui/documents',
+      icon: Files,
    },
 ];
 

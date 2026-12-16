@@ -8,6 +8,8 @@ import {
    LayoutList,
    LucideIcon,
    MoreHorizontal,
+   Rocket,
+   Workflow,
    UserRound,
 } from 'lucide-react';
 
@@ -48,6 +50,8 @@ const WORKSPACE_NAV: WorkspaceNavItem[] = [
    { key: 'initiatives', name: 'Initiatives', icon: Compass, url: '/initiatives' },
    { key: 'projects', name: 'Projects', icon: Box, url: '/projects' },
    { key: 'views', name: 'Views', icon: Layers, url: '/views' },
+   { key: 'automations', name: 'Automations', icon: Workflow, url: '/automations' },
+   { key: 'releases', name: 'Releases', icon: Rocket, url: '/releases' },
    { key: 'teams', name: 'Teams', icon: ContactRound, url: '/teams' },
    { key: 'members', name: 'Members', icon: UserRound, url: '/members' },
 ];

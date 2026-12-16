@@ -17,8 +17,13 @@ import {
    useSidebarPrefsStore,
 } from '@/store/sidebar-prefs-store';
 import {
+   Activity,
    Bot,
    Box,
+   Files,
+   Hammer,
+   Rocket,
+   Workflow,
    Check,
    ChevronDown,
    Compass,
@@ -46,12 +51,17 @@ export const PERSONAL_ITEMS: ItemConfig[] = [
    { key: 'reviews', label: 'Reviews', icon: GitPullRequestArrow, badged: true },
    { key: 'my-issues', label: 'My issues', icon: FolderKanban },
    { key: 'agent', label: 'Agent', icon: Bot },
+   { key: 'workbench', label: 'Workbench', icon: Hammer },
+   { key: 'pulse', label: 'Pulse', icon: Activity, badged: true },
+   { key: 'documents', label: 'Documents', icon: Files },
 ];
 
 export const WORKSPACE_ITEMS: ItemConfig[] = [
    { key: 'initiatives', label: 'Initiatives', icon: Compass },
    { key: 'projects', label: 'Projects', icon: Box },
    { key: 'views', label: 'Views', icon: Layers },
+   { key: 'automations', label: 'Automations', icon: Workflow },
+   { key: 'releases', label: 'Releases', icon: Rocket },
    { key: 'teams', label: 'Teams', icon: ContactRound },
    { key: 'members', label: 'Members', icon: UserRound },
 ];

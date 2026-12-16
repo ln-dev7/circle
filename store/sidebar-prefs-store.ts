@@ -9,9 +9,14 @@ export type SidebarItemKey =
    | 'reviews'
    | 'my-issues'
    | 'agent'
+   | 'workbench'
+   | 'pulse'
+   | 'documents'
    | 'initiatives'
    | 'projects'
    | 'views'
+   | 'automations'
+   | 'releases'
    | 'teams'
    | 'members';
 
@@ -32,9 +37,14 @@ const DEFAULT_VISIBILITY: Record<SidebarItemKey, SidebarVisibility> = {
    'reviews': 'always',
    'my-issues': 'always',
    'agent': 'always',
+   'workbench': 'always',
+   'pulse': 'always',
+   'documents': 'always',
    'initiatives': 'always',
    'projects': 'always',
    'views': 'always',
+   'automations': 'always',
+   'releases': 'always',
    'teams': 'always',
    'members': 'always',
 };
@@ -45,8 +55,8 @@ const DEFAULT_VISIBILITY: Record<SidebarItemKey, SidebarVisibility> = {
  * sidebar keeps its shape across sessions.
  */
 const DEFAULT_ORDER: Record<SidebarSection, SidebarItemKey[]> = {
-   personal: ['inbox', 'reviews', 'my-issues', 'agent'],
-   workspace: ['initiatives', 'projects', 'views', 'teams', 'members'],
+   personal: ['inbox', 'reviews', 'my-issues', 'agent', 'workbench', 'pulse', 'documents'],
+   workspace: ['initiatives', 'projects', 'views', 'automations', 'releases', 'teams', 'members'],
 };
 
 export const useSidebarPrefsStore = create<SidebarPrefsState>()(

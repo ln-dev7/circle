@@ -7,6 +7,7 @@ import {
    SidebarMenuButton,
    SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { pulseUnreadCount } from '@/mock-data/pulse';
 import { forYouReviews } from '@/mock-data/reviews';
 import { inboxItems } from '@/mock-data/side-bar-nav';
 import { useNotificationsStore } from '@/store/notifications-store';
@@ -24,6 +25,9 @@ const ITEM_KEYS: Record<string, SidebarItemKey> = {
    'Reviews': 'reviews',
    'My issues': 'my-issues',
    'Agent': 'agent',
+   'Workbench': 'workbench',
+   'Pulse': 'pulse',
+   'Documents': 'documents',
 };
 
 export function NavInbox() {
@@ -35,13 +39,8 @@ export function NavInbox() {
    const unread = mounted ? getUnreadCount() : 0;
 
    const orderedItems = mounted
-      ? resolveOrder(
-           order.personal,
-           inboxItems.map((item) => ITEM_KEYS[item.name]).filter(Boolean)
-        )
-           .map((key) =>
-              inboxItems.find((item) => ITEM_KEYS[item.name] === key)
-           )
+      ? resolveOrder(order.personal, inboxItems.map((item) => ITEM_KEYS[item.name]).filter(Boolean))
+           .map((key) => inboxItems.find((item) => ITEM_KEYS[item.name] === key))
            .filter((item): item is (typeof inboxItems)[number] => Boolean(item))
       : inboxItems;
 
@@ -49,7 +48,14 @@ export function NavInbox() {
       if (!mounted) return true;
       const key = ITEM_KEYS[item.name];
       if (!key) return true;
-      const badge = key === 'inbox' ? unread : key === 'reviews' ? forYouReviews.length : 0;
+      const badge =
+         key === 'inbox'
+            ? unread
+            : key === 'reviews'
+              ? forYouReviews.length
+              : key === 'pulse'
+                ? pulseUnreadCount
+                : 0;
       return isSidebarItemVisible(visibility[key], badge);
    });
 
@@ -64,6 +70,15 @@ export function NavInbox() {
                         <span>{item.name}</span>
                      </Link>
                   </SidebarMenuButton>
+                  {mounted && item.name === 'Pulse' && pulseUnreadCount > 0 && (
+                     <SidebarMenuBadge className="text-muted-foreground">
+                        {badgeStyle === 'count' ? (
+                           pulseUnreadCount
+                        ) : (
+                           <span className="size-1.5 rounded-full bg-muted-foreground inline-block" />
+                        )}
+                     </SidebarMenuBadge>
+                  )}
                   {mounted && item.name === 'Inbox' && unread > 0 && (
                      <SidebarMenuBadge className="text-muted-foreground">
                         {badgeStyle === 'count' ? (
