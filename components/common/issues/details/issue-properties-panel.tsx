@@ -10,6 +10,7 @@ import { AssigneeUser } from '../assignee-user';
 import { LabelBadge } from '../label-badge';
 import { PrioritySelector } from '../priority-selector';
 import { StatusSelector } from '../status-selector';
+import { BuildSection } from './build-section';
 import { IssueRefRow } from './content-blocks';
 
 interface IssuePropertiesPanelProps {
@@ -35,6 +36,8 @@ export function IssuePropertiesPanel({ issue, detail }: IssuePropertiesPanelProp
 
    return (
       <div className="flex flex-col gap-7">
+         <BuildSection issue={issue} />
+
          <Section title="Properties">
             <div className="flex flex-col gap-1.5">
                <div className="flex items-center gap-1.5 -ml-1.5">
