@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { filterIssuesForView, filterProjectsForView, getViewById } from '@/mock-data/views';
 import { useRightPanelStore } from '@/store/right-panel-store';
-import { BarChart3, MoreHorizontal, Star } from 'lucide-react';
+import { BarChart3, MoreHorizontal, PanelRight, Star } from 'lucide-react';
 import { useParams } from 'next/navigation';
 
 export default function Header() {
@@ -15,9 +15,7 @@ export default function Header() {
    if (!view) return null;
 
    const count =
-      view.type === 'issue'
-         ? filterIssuesForView(view).length
-         : filterProjectsForView(view).length;
+      view.type === 'issue' ? filterIssuesForView(view).length : filterProjectsForView(view).length;
 
    return (
       <div className="w-full flex flex-col">
@@ -37,13 +35,24 @@ export default function Header() {
                {count} {view.type === 'issue' ? 'issues' : 'projects'}
             </span>
             {view.type === 'issue' && (
-               <Button
-                  size="xs"
-                  variant={openPanel === 'insights' ? 'secondary' : 'ghost'}
-                  onClick={() => togglePanel('insights')}
-               >
-                  <BarChart3 className="size-4" />
-               </Button>
+               <div className="flex items-center gap-1">
+                  <Button
+                     size="xs"
+                     variant={openPanel === 'insights' ? 'secondary' : 'ghost'}
+                     onClick={() => togglePanel('insights')}
+                     aria-label="Insights"
+                  >
+                     <BarChart3 className="size-4" />
+                  </Button>
+                  <Button
+                     size="xs"
+                     variant={openPanel === 'view-info' ? 'secondary' : 'ghost'}
+                     onClick={() => togglePanel('view-info')}
+                     aria-label="View details"
+                  >
+                     <PanelRight className="size-4" />
+                  </Button>
+               </div>
             )}
          </div>
       </div>

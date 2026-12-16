@@ -2,15 +2,11 @@
 
 import { GroupedIssuesView } from '@/components/common/issues/grouped-issues-view';
 import { InsightsPanel } from '@/components/common/issues/insights-panel';
+import { ViewInfoPanel } from '@/components/common/views/view-info-panel';
 import ProjectsList from '@/components/common/projects/projects-list';
 import { ProjectGroup } from '@/components/common/projects/projects';
 import { status as allStatus } from '@/mock-data/status';
-import {
-   filterIssuesForView,
-   filterProjectsForView,
-   getViewById,
-   View,
-} from '@/mock-data/views';
+import { filterIssuesForView, filterProjectsForView, getViewById, View } from '@/mock-data/views';
 import { useRightPanelStore } from '@/store/right-panel-store';
 import { useMemo } from 'react';
 
@@ -32,6 +28,11 @@ function IssueViewBody({ view }: { view: View }) {
             {openPanel === 'insights' && (
                <aside className="hidden lg:flex w-[420px] shrink-0 border-l h-full overflow-hidden bg-container">
                   <InsightsPanel issues={issues} />
+               </aside>
+            )}
+            {openPanel === 'view-info' && (
+               <aside className="hidden lg:flex w-[400px] shrink-0 border-l h-full overflow-hidden bg-container">
+                  <ViewInfoPanel view={view} issues={issues} />
                </aside>
             )}
          </div>
