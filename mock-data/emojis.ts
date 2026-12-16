@@ -489,21 +489,38 @@ export const shortcode = (name: string) =>
       .replace(/^_|_$/g, '')}:`;
 
 export function searchEmojis(query: string): EmojiEntry[] {
-   const normalized = query.trim().toLowerCase().replace(/^:|:$/g, '');
+   const normalized = query.trim().toLowerCase().replace(/^:|:$/g, '').replace(/_/g, ' ');
    if (!normalized) return [];
    const terms = normalized.split(/\s+/);
-   return emojis
-      .map((entry) => {
-         const haystack = [entry.name, ...entry.keywords].join(' ');
-         if (!terms.every((term) => haystack.includes(term))) return null;
-         const score =
-            (entry.name.startsWith(normalized) ? 0 : 2) +
-            (entry.keywords.includes(normalized) ? 0 : 1);
-         return { entry, score };
-      })
-      .filter((item): item is { entry: EmojiEntry; score: number } => item !== null)
-      .sort((a, b) => a.score - b.score)
-      .map((item) => item.entry);
+   return (
+      emojis
+         .map((entry, index) => {
+            const haystack = [entry.name, ...entry.keywords].join(' ');
+            if (!terms.every((term) => haystack.includes(term))) return null;
+            const nameWords = entry.name.split(/[\s-]+/);
+            // Exact name > exact keyword > name word > name prefix > anywhere.
+            const score =
+               entry.name === normalized
+                  ? 0
+                  : entry.keywords.includes(normalized)
+                    ? 1
+                    : nameWords.includes(normalized)
+                      ? 2
+                      : entry.name.startsWith(normalized)
+                        ? 3
+                        : 4;
+            return { entry, score, index };
+         })
+         .filter(
+            (item): item is { entry: EmojiEntry; score: number; index: number } => item !== null
+         )
+         // Ties: the shorter (more canonical) name first, then catalog order.
+         .sort(
+            (a, b) =>
+               a.score - b.score || a.entry.name.length - b.entry.name.length || a.index - b.index
+         )
+         .map((item) => item.entry)
+   );
 }
 
 /** Default "Frequently used" row before the user has reacted to anything. */
