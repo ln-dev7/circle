@@ -489,30 +489,45 @@ export default function Pulse() {
 
             {mounted && <FrequencyCard />}
 
-            {feed.length === 0 && (
+            {mounted && feed.length === 0 && (
                <p className="py-16 text-center text-sm text-muted-foreground">
                   Nothing here yet — follow projects to fill your Pulse.
                </p>
             )}
 
+            {!mounted && (
+               <div className="mt-8 flex flex-col gap-8" aria-hidden>
+                  {[0, 1, 2].map((index) => (
+                     <div key={index} className="flex flex-col gap-3">
+                        <div className="h-5 w-2/3 rounded bg-muted animate-pulse" />
+                        <div className="h-3 w-1/3 rounded bg-muted animate-pulse" />
+                        <div className="h-16 w-full rounded bg-muted/70 animate-pulse" />
+                     </div>
+                  ))}
+               </div>
+            )}
+
+            {/* The feed renders after mount: it is large and fully client-driven
+                (preferences, reactions, comments), which keeps hydration stable. */}
             <div className="mt-8">
-               {feed.map((update, index) => {
-                  const section = sectionOf(update.hoursAgo);
-                  const showHeader =
-                     tab !== 'popular' &&
-                     (index === 0 || sectionOf(feed[index - 1].hoursAgo) !== section);
-                  return (
-                     <Fragment key={update.id}>
-                        {showHeader && (
-                           <div className="flex items-center gap-3 pt-4 text-sm text-muted-foreground">
-                              {section}
-                              <span className="h-px flex-1 bg-border" />
-                           </div>
-                        )}
-                        <UpdatePost update={update} orgId={orgId} />
-                     </Fragment>
-                  );
-               })}
+               {mounted &&
+                  feed.map((update, index) => {
+                     const section = sectionOf(update.hoursAgo);
+                     const showHeader =
+                        tab !== 'popular' &&
+                        (index === 0 || sectionOf(feed[index - 1].hoursAgo) !== section);
+                     return (
+                        <Fragment key={update.id}>
+                           {showHeader && (
+                              <div className="flex items-center gap-3 pt-4 text-sm text-muted-foreground">
+                                 {section}
+                                 <span className="h-px flex-1 bg-border" />
+                              </div>
+                           )}
+                           <UpdatePost update={update} orgId={orgId} />
+                        </Fragment>
+                     );
+                  })}
             </div>
          </div>
       </div>
