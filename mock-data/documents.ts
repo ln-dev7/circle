@@ -1,3 +1,5 @@
+import type { ContentBlock } from './issue-details';
+import { issues } from './issues';
 import { User, users } from './users';
 
 export interface TeamDocument {
@@ -225,4 +227,162 @@ export const documentFolders: DocumentFolder[] = [
 
 export function getAllDocuments(): TeamDocument[] {
    return documentFolders.flatMap((folder) => folder.documents);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                       Workspace documents (Documents page)                 */
+/* -------------------------------------------------------------------------- */
+
+export interface WorkspaceDocument extends TeamDocument {
+   folderId: string;
+   folderName: string;
+   folderIcon: string;
+   /** Mock ownership: created by the current user (users[0]). */
+   mine: boolean;
+   /** Mock sharing: someone shared this doc with the current user. */
+   sharedWithMe: boolean;
+}
+
+/** Every document of every folder, flattened with its folder metadata. */
+export const allDocuments: WorkspaceDocument[] = documentFolders.flatMap((folder, folderIndex) =>
+   folder.documents.map((doc, docIndex) => {
+      const seed = folderIndex * 7 + docIndex;
+      return {
+         ...doc,
+         folderId: folder.id,
+         folderName: folder.name,
+         folderIcon: folder.icon,
+         mine: doc.creator.id === users[0].id || seed % 3 === 0,
+         sharedWithMe: doc.creator.id !== users[0].id && seed % 3 === 1,
+      };
+   })
+);
+
+export function getDocumentById(id: string): WorkspaceDocument | undefined {
+   return allDocuments.find((doc) => doc.id === id);
+}
+
+const hashString = (value: string): number => {
+   let hash = 0;
+   for (let i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+   return hash;
+};
+
+export interface DocumentContent {
+   /** Highlighted callouts rendered above the body (archive notes, context…). */
+   callouts: string[];
+   blocks: ContentBlock[];
+}
+
+const handcraftedContent: Record<string, DocumentContent> = {
+   'doc-2': {
+      callouts: [
+         '**Archive (Jul 22, 2026)**: original scoping document, kept as is to remember why the first choices were made. Decisions taken since: OKLCH everywhere, `color-mix()` for states, a single `tokens.json` source of truth.',
+         'Leads: Design System team. Only settled decision at the time: **OKLCH**. Everything else was still open.',
+      ],
+      blocks: [
+         { type: 'heading', text: '1. State of the project' },
+         {
+            type: 'bullet-list',
+            items: [
+               'Status: `Planned` — we keep it that way while the foundations are laid.',
+               'Dates: start Jun 15, target end of Q3. The summary aims at a release mid-September.',
+               'No status update yet.',
+            ],
+         },
+         { type: 'heading', text: 'Milestones', level: 2 },
+         {
+            type: 'numbered-list',
+            items: [
+               '**Token audit** (Jun 15 → Jun 30): inventory every hard-coded color in the library.',
+               '**OKLCH migration** (Jul 1 → Aug 15): convert palettes, contrast checks on every pair.',
+               '**Theme builder** (Aug 15 → Sep 10): expose the new scales in the playground.',
+            ],
+         },
+         { type: 'heading', text: 'Calendar watch points', level: 2 },
+         {
+            type: 'bullet-list',
+            items: [
+               'The design review ends the same day as milestone 1.',
+               'Milestone 2 depends on the playground project shipping its URL sharing.',
+               'The target date and the planned release do not match yet.',
+            ],
+         },
+         { type: 'divider' },
+         { type: 'heading', text: '2. Technical choices' },
+         {
+            type: 'paragraph',
+            text: 'Colors are stored as `oklch(L C H)` triplets and states are derived with `color-mix(in oklch, …)` so hover / active never drift from the base hue.',
+         },
+         {
+            type: 'code',
+            language: 'css',
+            code: ':root {\n   --accent: oklch(0.62 0.19 259);\n   --accent-hover: color-mix(in oklch, var(--accent), white 8%);\n}',
+         },
+         {
+            type: 'quote',
+            text: 'Perceptual uniformity first, compatibility shims second.',
+            author: 'Design System team',
+         },
+      ],
+   },
+};
+
+/**
+ * Body of a document. A few docs are handcrafted; every other one gets a
+ * deterministic, plausible structure built from its name and folder.
+ */
+export function getDocumentContent(doc: WorkspaceDocument): DocumentContent {
+   const crafted = handcraftedContent[doc.id];
+   if (crafted) return crafted;
+
+   const hash = hashString(doc.id + doc.name);
+   const ref = issues[hash % issues.length];
+   const ref2 = issues[(hash >> 3) % issues.length];
+   return {
+      callouts: [
+         `Document of the **${doc.folderName}** folder. Written by ${doc.creator.name}; comments are welcome inline.`,
+      ],
+      blocks: [
+         { type: 'heading', text: 'Context' },
+         {
+            type: 'paragraph',
+            text: `This document gathers what we know about **${doc.name}**, the open questions and the next decisions the team has to take.`,
+         },
+         { type: 'heading', text: 'Goals', level: 2 },
+         {
+            type: 'bullet-list',
+            items: [
+               'Agree on the scope before the next cycle starts.',
+               'List the risks and who owns each of them.',
+               'Keep the related issues linked so progress stays visible.',
+            ],
+         },
+         { type: 'heading', text: 'Open questions', level: 2 },
+         {
+            type: 'checklist',
+            items: [
+               { text: 'Who reviews the final version?', checked: hash % 2 === 0 },
+               { text: 'Do we need a migration guide?', checked: false },
+               {
+                  text: 'Is the timeline compatible with the release train?',
+                  checked: hash % 3 === 0,
+               },
+            ],
+         },
+         { type: 'divider' },
+         { type: 'heading', text: 'Related issues' },
+         { type: 'issue-ref', identifier: ref.identifier },
+         { type: 'issue-ref', identifier: ref2.identifier },
+         { type: 'heading', text: 'Next steps' },
+         {
+            type: 'numbered-list',
+            items: [
+               'Share the draft in the team channel.',
+               'Collect feedback for one week.',
+               'Turn the agreed items into issues.',
+            ],
+         },
+      ],
+   };
 }

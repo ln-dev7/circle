@@ -6,6 +6,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { documentFolders } from '@/mock-data/documents';
 import { formatDistanceToNowStrict, parseISO } from 'date-fns';
 import { ChevronRight, Pin, Plus, SlidersHorizontal } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
 const timeAgo = (date: string) =>
    formatDistanceToNowStrict(parseISO(date), { addSuffix: true })
@@ -21,6 +23,7 @@ const timeAgo = (date: string) =>
  * with created / last edited metadata.
  */
 export default function TeamDocuments() {
+   const { orgId } = useParams<{ orgId: string }>();
    return (
       <div className="w-full">
          <div className="flex items-center justify-between px-6 py-3 gap-2">
@@ -53,8 +56,9 @@ export default function TeamDocuments() {
                </CollapsibleTrigger>
                <CollapsibleContent>
                   {folder.documents.map((doc) => (
-                     <div
+                     <Link
                         key={doc.id}
+                        href={`/${orgId}/document/${doc.id}`}
                         className="grid grid-cols-[1fr_40px] md:grid-cols-[1fr_90px_90px_40px] items-center px-6 h-11 hover:bg-sidebar/50 border-b border-border/30 text-sm"
                      >
                         <div className="flex items-center gap-2 min-w-0 pl-6">
@@ -72,7 +76,7 @@ export default function TeamDocuments() {
                            <AvatarImage src={doc.creator.avatarUrl} alt={doc.creator.name} />
                            <AvatarFallback>{doc.creator.name[0]}</AvatarFallback>
                         </Avatar>
-                     </div>
+                     </Link>
                   ))}
                </CollapsibleContent>
             </Collapsible>
