@@ -54,8 +54,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         Shadcn Pages
                      </div>
                      <div>
-                        34 free shadcn/ui landing pages that don&apos;t look like shadcn. Open
-                        source, MIT.
+                        Free shadcn/ui landing pages that don&apos;t look like shadcn. Open source,
+                        MIT.
                      </div>
                      <Link
                         target="_blank"
