@@ -12,7 +12,7 @@ import { Fragment } from 'react';
  * Lightweight inline formatting: `code` spans and **bold** runs.
  */
 export function InlineText({ text }: { text: string }) {
-   const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+   const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[\[[A-Z]+-\d+\]\])/g);
 
    return (
       <>
@@ -27,6 +27,9 @@ export function InlineText({ text }: { text: string }) {
                   </code>
                );
             }
+            if (/^\[\[[A-Z]+-\d+\]\]$/.test(part)) {
+               return <InlineIssueChip key={index} identifier={part.slice(2, -2)} />;
+            }
             if (part.startsWith('**') && part.endsWith('**')) {
                return (
                   <strong key={index} className="font-semibold">
@@ -37,6 +40,27 @@ export function InlineText({ text }: { text: string }) {
             return <Fragment key={index}>{part}</Fragment>;
          })}
       </>
+   );
+}
+
+/** Inline issue mention written `[[LNUI-123]]` in text: status icon + id + title. */
+export function InlineIssueChip({ identifier }: { identifier: string }) {
+   const { orgId } = useParams<{ orgId: string }>();
+   const { issues } = useIssuesStore();
+   const issue = issues.find((candidate) => candidate.identifier === identifier);
+   return (
+      <Link
+         href={`/${orgId ?? 'lndev-ui'}/issue/${identifier}`}
+         className="inline-flex max-w-full items-center gap-1 rounded-md bg-accent/70 px-1.5 py-px align-baseline text-[0.92em] hover:bg-accent"
+      >
+         {issue && (
+            <span className="inline-flex shrink-0 translate-y-px">
+               <issue.status.icon />
+            </span>
+         )}
+         <span className="text-muted-foreground shrink-0">{identifier}</span>
+         {issue && <span className="truncate max-w-64">{issue.title}</span>}
+      </Link>
    );
 }
 
