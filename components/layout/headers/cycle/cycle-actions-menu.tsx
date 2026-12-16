@@ -123,7 +123,7 @@ export function CycleActionsMenu({
                   <Pencil className="size-4" /> Edit cycle name and description…
                </DropdownMenuItem>
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <CalendarClock className="size-4" /> Change cycle dates
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -166,7 +166,7 @@ export function CycleActionsMenu({
                   <DropdownMenuShortcut>⌥F</DropdownMenuShortcut>
                </DropdownMenuItem>
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <Bell className="size-4" /> Subscribe to cycle notifications
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -191,7 +191,7 @@ export function CycleActionsMenu({
                   </DropdownMenuSubContent>
                </DropdownMenuSub>
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <CalendarPlus className="size-4" /> Subscribe to cycle calendar
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>

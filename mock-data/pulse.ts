@@ -2,7 +2,7 @@ import type { ContentBlock } from './issue-details';
 import { initiatives } from './initiatives';
 import { issues } from './issues';
 import { priorities } from './priorities';
-import { Health, projects } from './projects';
+import { Health, health as healthStates, projects } from './projects';
 import { User, users } from './users';
 
 export interface PulseSubject {
@@ -42,14 +42,18 @@ export interface PulseUpdate {
 
 const id = (index: number) => issues[index % issues.length].identifier;
 
-const project = (index: number): PulseSubject => {
+const healthOf = (id: Health['id']) =>
+   healthStates.find((entry) => entry.id === id) ?? healthStates[0];
+
+/** Handcrafted updates set the health they report (the update is what changes it). */
+const project = (index: number, reported: Health['id'] = 'on-track'): PulseSubject => {
    const entry = projects[index % projects.length];
-   return { kind: 'project', id: entry.id, name: entry.name, health: entry.health };
+   return { kind: 'project', id: entry.id, name: entry.name, health: healthOf(reported) };
 };
 
-const initiative = (index: number): PulseSubject => {
+const initiative = (index: number, reported: Health['id'] = 'on-track'): PulseSubject => {
    const entry = initiatives[index % initiatives.length];
-   return { kind: 'initiative', id: entry.id, name: entry.name, health: entry.health };
+   return { kind: 'initiative', id: entry.id, name: entry.name, health: healthOf(reported) };
 };
 
 const handcrafted: PulseUpdate[] = [
@@ -155,7 +159,7 @@ const handcrafted: PulseUpdate[] = [
    },
    {
       id: 'pulse-4',
-      subject: initiative(0),
+      subject: initiative(0, 'at-risk'),
       author: users[1],
       hoursAgo: 70,
       blocks: [
@@ -195,10 +199,16 @@ const generatedBodies: Record<string, string[]> = {
 };
 
 const generated: PulseUpdate[] = projects.slice(6, 18).map((entry, index) => {
-   const options = generatedBodies[entry.health.id] ?? generatedBodies['no-update'];
+   const reported = entry.health.id === 'no-update' ? 'on-track' : entry.health.id;
+   const options = generatedBodies[reported] ?? generatedBodies['on-track'];
    return {
       id: `pulse-g${index}`,
-      subject: { kind: 'project', id: entry.id, name: entry.name, health: entry.health },
+      subject: {
+         kind: 'project',
+         id: entry.id,
+         name: entry.name,
+         health: entry.health.id === 'no-update' ? healthOf('on-track') : entry.health,
+      },
       author: entry.lead ?? users[index % users.length],
       hoursAgo: 80 + index * 19,
       blocks: [

@@ -165,7 +165,7 @@ export function IssueActionsMenu({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-60">
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <CalendarDays className="size-4" /> Due date
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -206,7 +206,7 @@ export function IssueActionsMenu({
                </DropdownMenuItem>
                <DropdownMenuSeparator />
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <ListPlus className="size-4" /> Create related
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -233,7 +233,7 @@ export function IssueActionsMenu({
                   </DropdownMenuSubContent>
                </DropdownMenuSub>
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <Flag className="size-4" /> Mark as
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -248,7 +248,7 @@ export function IssueActionsMenu({
                </DropdownMenuSub>
                <DropdownMenuSeparator />
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <Copy className="size-4" /> Copy
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -271,7 +271,7 @@ export function IssueActionsMenu({
                   </DropdownMenuSubContent>
                </DropdownMenuSub>
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <Repeat className="size-4" /> Convert to
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -297,7 +297,7 @@ export function IssueActionsMenu({
                   <CopyPlus className="size-4" /> Make a copy…
                </DropdownMenuItem>
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <ExternalLink className="size-4" /> Open in
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -330,7 +330,7 @@ export function IssueActionsMenu({
                   <DropdownMenuShortcut>⇧S</DropdownMenuShortcut>
                </DropdownMenuItem>
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <AlarmClock className="size-4" /> Remind me
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -350,7 +350,7 @@ export function IssueActionsMenu({
                </DropdownMenuSub>
                <DropdownMenuSeparator />
                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <Play className="size-4" /> Run automation…
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="w-56">
