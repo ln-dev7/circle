@@ -5,6 +5,7 @@ import { IssueFilterTrigger } from '@/components/common/issues/issue-filter-trig
 import { useRightPanelStore } from '@/store/right-panel-store';
 import { BarChart3 } from 'lucide-react';
 import { DisplayOptions } from '../display-options';
+import { AgentHeaderButton } from '@/components/common/agent/agent-panel';
 
 export default function HeaderOptions() {
    const { openPanel, togglePanel } = useRightPanelStore();
@@ -23,6 +24,7 @@ export default function HeaderOptions() {
                <BarChart3 className="size-4" />
             </Button>
             <DisplayOptions />
+            <AgentHeaderButton className="ml-1" />
          </div>
       </div>
    );

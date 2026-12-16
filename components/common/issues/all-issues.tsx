@@ -1,5 +1,6 @@
 'use client';
 
+import { AgentDockedPanel } from '@/components/common/agent/agent-panel';
 import { Issue } from '@/mock-data/issues';
 import { getStatusesByCategory, StatusCategory, displayOrderedStatus } from '@/mock-data/status';
 import { useFilterStore } from '@/store/filter-store';
@@ -39,9 +40,7 @@ export default function AllIssues({ categories }: AllIssuesProps) {
 
    const scopedIssues = useMemo<Issue[]>(
       () =>
-         categories
-            ? issues.filter((issue) => categories.includes(issue.status.category))
-            : issues,
+         categories ? issues.filter((issue) => categories.includes(issue.status.category)) : issues,
       [issues, categories]
    );
 
@@ -73,6 +72,11 @@ export default function AllIssues({ categories }: AllIssuesProps) {
                />
             </div>
 
+            {openPanel === 'agent' && (
+               <aside className="hidden lg:flex w-[400px] shrink-0 border-l h-full overflow-hidden bg-sidebar/30">
+                  <AgentDockedPanel />
+               </aside>
+            )}
             {openPanel === 'insights' && (
                <aside className="hidden lg:flex w-[420px] shrink-0 border-l h-full overflow-hidden bg-container">
                   <InsightsPanel issues={displayedIssues} />

@@ -1,5 +1,6 @@
 'use client';
 
+import { AgentDockedPanel } from '@/components/common/agent/agent-panel';
 import { CycleDetailsPanel } from '@/components/common/cycles/cycle-details-panel';
 import { getCurrentCycle, getUpcomingCycle } from '@/mock-data/cycles';
 import { displayOrderedStatus } from '@/mock-data/status';
@@ -71,6 +72,11 @@ export default function CycleIssues({ cycleView }: CycleIssuesProps) {
                />
             </div>
 
+            {openPanel === 'agent' && (
+               <aside className="hidden lg:flex w-[400px] shrink-0 border-l h-full overflow-hidden bg-sidebar/30">
+                  <AgentDockedPanel />
+               </aside>
+            )}
             {openPanel === 'insights' && (
                <aside className="hidden lg:flex w-[420px] shrink-0 border-l h-full overflow-hidden bg-container">
                   <InsightsPanel issues={displayedIssues} />

@@ -1,5 +1,6 @@
 'use client';
 
+import { AgentHeaderButton } from '@/components/common/agent/agent-panel';
 import {
    MY_ISSUES_TAB_ITEMS,
    scopeMyIssues,
@@ -139,6 +140,7 @@ function HeaderOptions() {
                <PanelRight className="size-4" />
             </Button>
             <DisplayOptions />
+            <AgentHeaderButton className="ml-1" />
          </div>
       </div>
    );

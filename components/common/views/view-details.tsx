@@ -1,5 +1,6 @@
 'use client';
 
+import { AgentDockedPanel } from '@/components/common/agent/agent-panel';
 import { GroupedIssuesView } from '@/components/common/issues/grouped-issues-view';
 import { InsightsPanel } from '@/components/common/issues/insights-panel';
 import { ViewInfoPanel } from '@/components/common/views/view-info-panel';
@@ -25,6 +26,11 @@ function IssueViewBody({ view }: { view: View }) {
                   isViewTypeGrid={false}
                />
             </div>
+            {openPanel === 'agent' && (
+               <aside className="hidden lg:flex w-[400px] shrink-0 border-l h-full overflow-hidden bg-sidebar/30">
+                  <AgentDockedPanel />
+               </aside>
+            )}
             {openPanel === 'insights' && (
                <aside className="hidden lg:flex w-[420px] shrink-0 border-l h-full overflow-hidden bg-container">
                   <InsightsPanel issues={issues} />

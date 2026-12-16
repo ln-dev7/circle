@@ -1,5 +1,6 @@
 'use client';
 
+import { AgentDockedPanel } from '@/components/common/agent/agent-panel';
 import { applyIssueFilters } from '@/components/common/issues/issue-filter-columns';
 import { IssueFilterBar } from '@/components/common/issues/issue-filter-bar';
 import { GroupedIssuesView } from '@/components/common/issues/grouped-issues-view';
@@ -61,6 +62,11 @@ export default function MyIssues() {
                />
             </div>
 
+            {openPanel === 'agent' && (
+               <aside className="hidden lg:flex w-[400px] shrink-0 border-l h-full overflow-hidden bg-sidebar/30">
+                  <AgentDockedPanel />
+               </aside>
+            )}
             {openPanel === 'insights' && (
                <aside className="hidden lg:flex w-[420px] shrink-0 border-l h-full overflow-hidden bg-container">
                   <InsightsPanel issues={displayedIssues} />

@@ -5,6 +5,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { filterIssuesForView, filterProjectsForView, getViewById } from '@/mock-data/views';
 import { useRightPanelStore } from '@/store/right-panel-store';
 import { BarChart3, MoreHorizontal, PanelRight, Star } from 'lucide-react';
+import { AgentHeaderButton } from '@/components/common/agent/agent-panel';
 import { useParams } from 'next/navigation';
 
 export default function Header() {
@@ -52,6 +53,7 @@ export default function Header() {
                   >
                      <PanelRight className="size-4" />
                   </Button>
+                  <AgentHeaderButton className="ml-1" />
                </div>
             )}
          </div>
