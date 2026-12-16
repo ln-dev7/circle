@@ -245,6 +245,36 @@ export function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
                         )}
                      </blockquote>
                   );
+               case 'table':
+                  return (
+                     <div key={index} className="my-4 overflow-x-auto rounded-lg border">
+                        <table className="w-full text-sm">
+                           <thead className="bg-muted/50">
+                              <tr>
+                                 {block.headers.map((header) => (
+                                    <th
+                                       key={header}
+                                       className="px-3 py-2 text-left font-medium whitespace-nowrap"
+                                    >
+                                       {header}
+                                    </th>
+                                 ))}
+                              </tr>
+                           </thead>
+                           <tbody>
+                              {block.rows.map((row, rowIndex) => (
+                                 <tr key={rowIndex} className="border-t">
+                                    {row.map((cell, cellIndex) => (
+                                       <td key={cellIndex} className="px-3 py-2 align-top">
+                                          <InlineText text={cell} />
+                                       </td>
+                                    ))}
+                                 </tr>
+                              ))}
+                           </tbody>
+                        </table>
+                     </div>
+                  );
                case 'divider':
                   return <hr key={index} className="my-6 border-border/60" />;
                case 'issue-ref':

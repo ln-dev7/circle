@@ -11,6 +11,7 @@ import { pulseUnreadCount } from '@/mock-data/pulse';
 import { forYouReviews } from '@/mock-data/reviews';
 import { inboxItems } from '@/mock-data/side-bar-nav';
 import { useNotificationsStore } from '@/store/notifications-store';
+import { usePulseStore } from '@/store/pulse-store';
 import {
    isSidebarItemVisible,
    resolveOrder,
@@ -37,6 +38,8 @@ export function NavInbox() {
    useEffect(() => setMounted(true), []);
 
    const unread = mounted ? getUnreadCount() : 0;
+   const { readAll: pulseRead } = usePulseStore();
+   const pulseBadge = mounted && !pulseRead ? pulseUnreadCount : 0;
 
    const orderedItems = mounted
       ? resolveOrder(order.personal, inboxItems.map((item) => ITEM_KEYS[item.name]).filter(Boolean))
@@ -54,7 +57,7 @@ export function NavInbox() {
             : key === 'reviews'
               ? forYouReviews.length
               : key === 'pulse'
-                ? pulseUnreadCount
+                ? pulseBadge
                 : 0;
       return isSidebarItemVisible(visibility[key], badge);
    });
@@ -70,10 +73,10 @@ export function NavInbox() {
                         <span>{item.name}</span>
                      </Link>
                   </SidebarMenuButton>
-                  {mounted && item.name === 'Pulse' && pulseUnreadCount > 0 && (
+                  {item.name === 'Pulse' && pulseBadge > 0 && (
                      <SidebarMenuBadge className="text-muted-foreground">
                         {badgeStyle === 'count' ? (
-                           pulseUnreadCount
+                           pulseBadge
                         ) : (
                            <span className="size-1.5 rounded-full bg-muted-foreground inline-block" />
                         )}

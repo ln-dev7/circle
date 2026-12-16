@@ -20,7 +20,8 @@ export type ContentBlock =
    | { type: 'video'; title: string; duration?: string }
    | { type: 'quote'; text: string; author?: string }
    | { type: 'divider' }
-   | { type: 'issue-ref'; identifier: string; note?: string };
+   | { type: 'issue-ref'; identifier: string; note?: string }
+   | { type: 'table'; headers: string[]; rows: string[][] };
 
 export interface CommentReaction {
    emoji: string;

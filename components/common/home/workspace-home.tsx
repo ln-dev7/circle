@@ -6,7 +6,7 @@ import { shortTimeAgo } from '@/lib/time-ago';
 import { formatCycleDateRange, getCurrentCycle } from '@/mock-data/cycles';
 import { allDocuments } from '@/mock-data/documents';
 import { projects } from '@/mock-data/projects';
-import { pulseUnreadCount, pulseUpdates } from '@/mock-data/pulse';
+import { pulsePreview, pulseUnreadCount, pulseUpdates } from '@/mock-data/pulse';
 import { releases } from '@/mock-data/releases';
 import { users } from '@/mock-data/users';
 import { useIssuesStore } from '@/store/issues-store';
@@ -230,12 +230,12 @@ export default function WorkspaceHome() {
                      <div key={update.id} className="flex gap-2 text-sm">
                         <Zap
                            className="size-4 mt-0.5 shrink-0"
-                           style={{ color: update.project.health.color }}
+                           style={{ color: update.subject.health.color }}
                         />
                         <div className="min-w-0">
-                           <div className="font-medium truncate">{update.project.name}</div>
+                           <div className="font-medium truncate">{update.subject.name}</div>
                            <p className="text-xs text-muted-foreground line-clamp-2">
-                              {update.body}
+                              {pulsePreview(update)}
                            </p>
                         </div>
                      </div>
