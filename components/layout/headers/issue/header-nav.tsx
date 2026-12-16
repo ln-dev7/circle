@@ -6,9 +6,13 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { getCycleById } from '@/mock-data/cycles';
 import { teams } from '@/mock-data/teams';
 import { useIssuesStore } from '@/store/issues-store';
-import { ChevronDown, ChevronRight, ChevronUp, MoreHorizontal, Star } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Star } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+import { IssueActionsMenu } from './issue-actions-menu';
 
 /**
  * Issue page header: breadcrumb (team › cycle › identifier + title) and
@@ -25,6 +29,22 @@ export default function HeaderNav() {
 
    const previousIssue = index > 0 ? issues[index - 1] : undefined;
    const nextIssue = index >= 0 && index < issues.length - 1 ? issues[index + 1] : undefined;
+   const [favorite, setFavorite] = useState(false);
+
+   // ⌥F toggles favorite, like Linear.
+   useEffect(() => {
+      const onKeyDown = (event: KeyboardEvent) => {
+         if (event.altKey && event.code === 'KeyF') {
+            event.preventDefault();
+            setFavorite((value) => {
+               toast.success(value ? 'Removed from favorites' : 'Added to favorites');
+               return !value;
+            });
+         }
+      };
+      window.addEventListener('keydown', onKeyDown);
+      return () => window.removeEventListener('keydown', onKeyDown);
+   }, []);
 
    return (
       <div className="w-full flex justify-between items-center border-b py-1.5 px-6 h-10 gap-4">
@@ -60,8 +80,28 @@ export default function HeaderNav() {
                   <span className="font-medium">{issue.title}</span>
                </span>
             )}
-            <Star className="size-3.5 text-muted-foreground shrink-0" />
-            <MoreHorizontal className="size-3.5 text-muted-foreground shrink-0" />
+            <button
+               onClick={() => {
+                  setFavorite((value) => !value);
+                  toast.success(favorite ? 'Removed from favorites' : 'Added to favorites');
+               }}
+               aria-label="Favorite"
+               className="rounded p-1 hover:bg-accent shrink-0"
+            >
+               <Star
+                  className={cn(
+                     'size-3.5',
+                     favorite ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground'
+                  )}
+               />
+            </button>
+            {issue && (
+               <IssueActionsMenu
+                  issue={issue}
+                  favorite={favorite}
+                  onToggleFavorite={() => setFavorite((value) => !value)}
+               />
+            )}
          </div>
 
          <div className="flex items-center gap-1 shrink-0">
