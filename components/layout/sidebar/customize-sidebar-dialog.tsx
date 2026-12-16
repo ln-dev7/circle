@@ -22,6 +22,7 @@ import {
    Box,
    Files,
    Hammer,
+   House,
    Rocket,
    Workflow,
    Check,
@@ -57,6 +58,7 @@ export const PERSONAL_ITEMS: ItemConfig[] = [
 ];
 
 export const WORKSPACE_ITEMS: ItemConfig[] = [
+   { key: 'home', label: 'Home', icon: House },
    { key: 'initiatives', label: 'Initiatives', icon: Compass },
    { key: 'projects', label: 'Projects', icon: Box },
    { key: 'views', label: 'Views', icon: Layers },

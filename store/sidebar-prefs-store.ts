@@ -12,6 +12,7 @@ export type SidebarItemKey =
    | 'workbench'
    | 'pulse'
    | 'documents'
+   | 'home'
    | 'initiatives'
    | 'projects'
    | 'views'
@@ -40,6 +41,7 @@ const DEFAULT_VISIBILITY: Record<SidebarItemKey, SidebarVisibility> = {
    'workbench': 'always',
    'pulse': 'always',
    'documents': 'always',
+   'home': 'always',
    'initiatives': 'always',
    'projects': 'always',
    'views': 'always',
@@ -56,7 +58,16 @@ const DEFAULT_VISIBILITY: Record<SidebarItemKey, SidebarVisibility> = {
  */
 const DEFAULT_ORDER: Record<SidebarSection, SidebarItemKey[]> = {
    personal: ['inbox', 'reviews', 'my-issues', 'agent', 'workbench', 'pulse', 'documents'],
-   workspace: ['initiatives', 'projects', 'views', 'automations', 'releases', 'teams', 'members'],
+   workspace: [
+      'home',
+      'initiatives',
+      'projects',
+      'views',
+      'automations',
+      'releases',
+      'teams',
+      'members',
+   ],
 };
 
 export const useSidebarPrefsStore = create<SidebarPrefsState>()(

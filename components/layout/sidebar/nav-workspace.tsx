@@ -3,6 +3,7 @@
 import {
    Box,
    Compass,
+   House,
    ContactRound,
    Layers,
    LayoutList,
@@ -47,6 +48,7 @@ interface WorkspaceNavItem {
 }
 
 const WORKSPACE_NAV: WorkspaceNavItem[] = [
+   { key: 'home', name: 'Home', icon: House, url: '/home' },
    { key: 'initiatives', name: 'Initiatives', icon: Compass, url: '/initiatives' },
    { key: 'projects', name: 'Projects', icon: Box, url: '/projects' },
    { key: 'views', name: 'Views', icon: Layers, url: '/views' },

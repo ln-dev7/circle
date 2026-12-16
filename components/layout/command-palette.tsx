@@ -24,6 +24,7 @@ import {
    Activity,
    Files,
    Hammer,
+   House,
    Rocket,
    Workflow,
    Box,
@@ -443,6 +444,9 @@ export function CommandPalette() {
                            </CommandItem>
                            <CommandItem onSelect={() => go('/views')}>
                               <Layers className="text-muted-foreground" /> Views
+                           </CommandItem>
+                           <CommandItem onSelect={() => go('/home')}>
+                              <House className="text-muted-foreground" /> Home
                            </CommandItem>
                            <CommandItem onSelect={() => go('/documents')}>
                               <Files className="text-muted-foreground" /> Documents
