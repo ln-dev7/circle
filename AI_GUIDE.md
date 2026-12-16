@@ -133,6 +133,10 @@ Two flavors live side by side and expose hook-shaped APIs:
 | `right-panel-store.ts` | Zustand | Right side panel on issue/cycle/view pages (`'insights'` \| `'cycle-details'` \| `'breakdown'` \| `'view-info'` \| null) | UI state |
 | `documents-store.ts` | Zustand (persisted) | Pinned / favorite documents, pinned card dismissal | UI state |
 | `automations-store.ts` | Zustand | The current user's automations (from template or prompt, toggle, delete) | ✅ |
+| `agent-panel-store.ts` | Zustand | Docked / floating Agent chat ids, floating open & expanded | UI state |
+| `build-store.ts` | Zustand | Build agents, simulated build sessions (steps, log, PR), auto-build | ✅ |
+| `pulse-store.ts` | Zustand (persisted) | Pulse frequency, filters, hidden / unsubscribed, reactions, comments | ✅ |
+| `workbench-store.ts` | Zustand | Workbench issue tabs | UI state |
 
 ⚠️ Truly mutable state: **issues**, **notifications**, **project updates** and
 **agent chats**. The Projects, Teams and Members tables read directly from
@@ -299,6 +303,44 @@ Each feature is self-contained under `components/common/<feature>` + its header 
   Each row opens `app/[orgId]/automation/[automationId]/` (`automation-details.tsx`): When / If /
   Then step flow, editable agent instructions, enable switch, owner / runs / credits and a
   deterministic run history (`getAutomationRuns`).
+- **Contextual Agent** (`components/common/agent/` + `mock-data/agent-context.ts`) — the
+  Agent knows what you are looking at (`use-agent-scope.ts`: issue page, team issues, cycle,
+  My issues, saved view, project). `getScopedAnswer()` builds deterministic answers from the
+  mock data (summary, implementation plan with a `flow:` diagram, related issues, owner,
+  risks, status draft; for lists: overview, risks, workload, priorities) plus the work steps
+  shown while thinking. `agent-runner.ts` simulates a run outside React (steps revealed one by
+  one → streamed answer → "Worked for N seconds", Stop from any surface).
+  `agent-conversation.tsx` is the shared thread + composer (context chips, `@` mentions of
+  issues / projects / docs, simulated dictation, copy / 👍 / 👎 / retry). Surfaces: the
+  docked panel (`AgentDockedPanel`, header **Agent** buttons → right panel `'agent'`, with
+  chat switcher and "Open in workbench"), the floating widget (`AgentFloatingWidget`, mounted
+  in `MainLayout`, bottom-right launcher + history, ⌘J), the Agent page and the Workbench.
+  Answers support `[[LNUI-123]]` inline issue chips (`InlineIssueChip` in `content-blocks.tsx`).
+- **Build** (`components/common/issues/details/build-section.tsx` + `store/build-store.ts` +
+  `mock-data/build.ts`) — split button at the top of the issue properties: cloud agents
+  (Circle Code needs a code-access setup dialog first, Cyrus, LNDev Factory) and local agents
+  ("Set up local agents…" dialog that "connects" a machine). A build walks realistic steps with
+  a live log and elapsed time, can be stopped, fails on tests for some issue/agent pairs
+  (retry succeeds), then opens a PR whose diff (`DiffView`) is derived from the issue; Merge
+  moves the issue to Done. Also: related automations (run now) and an Auto-build toggle that
+  starts a build when the issue enters Todo.
+- **Issue page actions** — `issue-toolbar.tsx` (copy URL ⌘⇧, / ID ⌘. / branch ⌘⇧. with
+  tooltips, Agent button) and `headers/issue/issue-actions-menu.tsx`, Linear's full "⋯" menu:
+  due date, add link / PR / document, create related (sub / related / blocking issue →
+  `addIssue`), mark as, copy, convert, make a copy, open in, favorite (⌥F), subscribe, remind
+  me, run automation, description history, delete (confirmation + Undo toast).
+- **Cycle header** — cycle switcher, favorite and `headers/cycle/cycle-actions-menu.tsx`
+  (rename + description, change dates, copy URL, notification / calendar subscriptions and a
+  real CSV export of the cycle's issues).
+- **Pulse** (rewritten) — "Welcome to Pulse" hero, summary frequency card (Never / Daily /
+  Weekly → Confirm), period sections, rich updates (`ContentBlock[]` incl. the new `table`
+  block, property changes with from → to), comments, emoji reactions, update menu (copy link,
+  unsubscribe, hide + undo), update-type filter; preferences in `store/pulse-store.ts`.
+- **Workbench** (rewritten) — conversations rail, Agent thread with Chat / Code modes and
+  environment / model / project pickers, issues opened as tabs on the right
+  (`workbench-issue-panel.tsx`, `store/workbench-store.ts`, `?issue=` deep link); in Code mode
+  with an environment, prompting on an open issue starts a build. Chat menu
+  (`agent/chat-menu.tsx`): rename, copy as Markdown, delete with confirmation.
 - **Workspace Home** (`components/common/home/workspace-home.tsx` + `app/[orgId]/home/`) —
   personal dashboard: greeting, issue counters, focus issues, current cycle, led projects,
   recent documents, latest release and the newest Pulse updates.
