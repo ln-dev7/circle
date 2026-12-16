@@ -40,6 +40,8 @@ app/                          # Next.js routes (thin wrappers around components)
   [orgId]/                    # Fake multi-tenant segment (always "lndev-ui" in mock data)
     inbox/  projects/  teams/  members/  settings/
     agent/                                    # Agent chat page (mock, fully client-side)
+    workbench/  pulse/  documents/  automations/  releases/   # Workspace-level pages
+    document/[docId]/  release/[releaseId]/   # Document & release detail pages
     issue/[issueId]/                          # Issue detail page (issueId = identifier, e.g. LNUI-703)
     profiles/[memberId]/                      # Member profile (memberId = User.id, e.g. "mason")
     project/[projectId]/
@@ -281,6 +283,29 @@ Each feature is self-contained under `components/common/<feature>` + its header 
   `GroupedIssuesView` in board mode. Right side: the shared `InsightsPanel`
   (right-panel-store, open by default) or a Labels/Priority/Projects/Teams
   breakdown panel on the Created tab.
+- **Documents** (`components/common/documents/` + `app/[orgId]/documents/` +
+  `app/[orgId]/document/[docId]/`) — workspace Documents page with Recent / My documents /
+  Shared with me tabs (nuqs `?tab=`), a dismissible "Pinned documents" card (pins + favorites
+  persisted in `store/documents-store.ts`) and folder-grouped rows; the document page renders
+  callouts + `ContentBlock[]` with the shared `DocumentOutline` rail. Data: `allDocuments`,
+  `getDocumentById`, `getDocumentContent` in `mock-data/documents.ts` (1 handcrafted body +
+  deterministic fallback). Team Home document rows link to the same page.
+- **Automations** (`components/common/automations/` + `app/[orgId]/automations/`) — prompt
+  composer ("Start fresh" / Enter creates an automation), category tabs and template cards
+  (trigger → action) from `mock-data/automations.ts`; one click adds a template to "My
+  automations" (`store/automations-store.ts`, toggles + delete); "All" lists workspace ones.
+- **Releases** (`components/common/releases/` + `app/[orgId]/releases/` +
+  `app/[orgId]/release/[releaseId]/`) — pipeline releases table + Changelog tab (stacked
+  `ReleaseNotes`), release page with notes (projects included, Features / Improvements / Fixes
+  with issue chips and commit hashes) and a properties + shipped issues rail. Releases are
+  built deterministically from completed issues in `mock-data/releases.ts`.
+- **Pulse** (`components/common/pulse/` + `app/[orgId]/pulse/`) — feed of project updates
+  (For you / Popular / Recent) derived from projects in `mock-data/pulse.ts`; the sidebar badge
+  is `pulseUnreadCount`.
+- **Workbench** (`components/common/workbench/` + `app/[orgId]/workbench/`) — Chat / Code
+  hero composer with environment, model and project pickers, a conversations rail (search) and
+  issue suggestions; threads reuse `agent-chat-store` and the Agent page's streaming helpers
+  (`useStreamReply`, `AgentMessageBody` exported from `agent/agent-chat.tsx`).
 - **Customize sidebar** (`components/layout/sidebar/customize-sidebar-dialog.tsx` +
   `store/sidebar-prefs-store.ts`) — functional modal (badge style Count/Dot, per-item
   visibility Always/On badge/Never, drag & drop reordering via the grip handles —
