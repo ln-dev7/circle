@@ -1,5 +1,15 @@
 'use client';
 
+import {
+   AlertDialog,
+   AlertDialogAction,
+   AlertDialogCancel,
+   AlertDialogContent,
+   AlertDialogDescription,
+   AlertDialogFooter,
+   AlertDialogHeader,
+   AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -22,9 +32,32 @@ export function ChatMenu({ chatId }: { chatId: string }) {
    const chat = chats.find((entry) => entry.id === chatId);
    const [renaming, setRenaming] = useState(false);
    const [title, setTitle] = useState('');
+   const [confirming, setConfirming] = useState(false);
    if (!chat) return null;
    return (
       <>
+         <AlertDialog open={confirming} onOpenChange={setConfirming}>
+            <AlertDialogContent>
+               <AlertDialogHeader>
+                  <AlertDialogTitle>Delete chat?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                     You won&apos;t be able to find or resume this chat after deleting it.
+                  </AlertDialogDescription>
+               </AlertDialogHeader>
+               <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                     className="bg-red-500 hover:bg-red-600"
+                     onClick={() => {
+                        deleteChat(chat.id);
+                        toast.success('Chat deleted');
+                     }}
+                  >
+                     Delete
+                  </AlertDialogAction>
+               </AlertDialogFooter>
+            </AlertDialogContent>
+         </AlertDialog>
          <Dialog open={renaming} onOpenChange={setRenaming}>
             <DialogContent className="sm:max-w-sm">
                <DialogHeader>
@@ -86,10 +119,7 @@ export function ChatMenu({ chatId }: { chatId: string }) {
                <DropdownMenuSeparator />
                <DropdownMenuItem
                   className="text-red-500 focus:text-red-500"
-                  onClick={() => {
-                     deleteChat(chat.id);
-                     toast.success('Chat deleted');
-                  }}
+                  onClick={() => setConfirming(true)}
                >
                   <Trash2 className="size-4" /> Delete
                   <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
