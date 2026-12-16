@@ -40,8 +40,8 @@ app/                          # Next.js routes (thin wrappers around components)
   [orgId]/                    # Fake multi-tenant segment (always "lndev-ui" in mock data)
     inbox/  projects/  teams/  members/  settings/
     agent/                                    # Agent chat page (mock, fully client-side)
-    workbench/  pulse/  documents/  automations/  releases/   # Workspace-level pages
-    document/[docId]/  release/[releaseId]/   # Document & release detail pages
+    home/  workbench/  pulse/  documents/  automations/  releases/   # Workspace-level pages
+    document/[docId]/  release/[releaseId]/  automation/[automationId]/   # Detail pages
     issue/[issueId]/                          # Issue detail page (issueId = identifier, e.g. LNUI-703)
     profiles/[memberId]/                      # Member profile (memberId = User.id, e.g. "mason")
     project/[projectId]/
@@ -130,7 +130,9 @@ Two flavors live side by side and expose hook-shaped APIs:
 | `view-store.ts` | Zustand (persisted) | List vs Board | UI state |
 | `search-store.ts` | Zustand | Search open/query | UI state |
 | `create-issue-store.ts` | Zustand | Create-issue modal open state + default status | UI state |
-| `right-panel-store.ts` | Zustand | Right side panel on issue/cycle pages (`'insights'` \| `'cycle-details'` \| null) | UI state |
+| `right-panel-store.ts` | Zustand | Right side panel on issue/cycle/view pages (`'insights'` \| `'cycle-details'` \| `'breakdown'` \| `'view-info'` \| null) | UI state |
+| `documents-store.ts` | Zustand (persisted) | Pinned / favorite documents, pinned card dismissal | UI state |
+| `automations-store.ts` | Zustand | The current user's automations (from template or prompt, toggle, delete) | ✅ |
 
 ⚠️ Truly mutable state: **issues**, **notifications**, **project updates** and
 **agent chats**. The Projects, Teams and Members tables read directly from
@@ -294,6 +296,15 @@ Each feature is self-contained under `components/common/<feature>` + its header 
   composer ("Start fresh" / Enter creates an automation), category tabs and template cards
   (trigger → action) from `mock-data/automations.ts`; one click adds a template to "My
   automations" (`store/automations-store.ts`, toggles + delete); "All" lists workspace ones.
+  Each row opens `app/[orgId]/automation/[automationId]/` (`automation-details.tsx`): When / If /
+  Then step flow, editable agent instructions, enable switch, owner / runs / credits and a
+  deterministic run history (`getAutomationRuns`).
+- **Workspace Home** (`components/common/home/workspace-home.tsx` + `app/[orgId]/home/`) —
+  personal dashboard: greeting, issue counters, focus issues, current cycle, led projects,
+  recent documents, latest release and the newest Pulse updates.
+- **View details panel** (`components/common/views/view-info-panel.tsx`) — on issue views,
+  the header's panel button opens a `'view-info'` right panel (name/description, Visibility /
+  Owner, Assignees / Labels / Projects / Teams breakdown of the view's issues).
 - **Releases** (`components/common/releases/` + `app/[orgId]/releases/` +
   `app/[orgId]/release/[releaseId]/`) — pipeline releases table + Changelog tab (stacked
   `ReleaseNotes`), release page with notes (projects included, Features / Improvements / Fixes
