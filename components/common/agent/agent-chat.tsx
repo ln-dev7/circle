@@ -17,7 +17,7 @@ import { ArrowUp, Blocks, Bot, ChevronDown, Paperclip, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 /** Streams the canned reply into the assistant message, word by word. */
-function useStreamReply() {
+export function useStreamReply() {
    const { appendToMessage, finishMessage } = useAgentChatStore();
    const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -42,7 +42,7 @@ function useStreamReply() {
    };
 }
 
-function AgentMessageBody({ content, streaming }: { content: string; streaming?: boolean }) {
+export function AgentMessageBody({ content, streaming }: { content: string; streaming?: boolean }) {
    const lines = content.split('\n');
    return (
       <div className="text-sm leading-relaxed flex flex-col gap-1">
