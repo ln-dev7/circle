@@ -38,6 +38,26 @@ pnpm install
 pnpm dev
 ```
 
+## Try issue link previews
+
+With the dev server running, open [LNUI-703](http://localhost:3000/lndev-ui/issue/LNUI-703).
+Choose **Issue actions (⋯) → Add link…**, paste `https://nextjs.org/` and select
+**Add with preview**. Circle displays the domain and available page title or description
+below the issue description. You can open, copy or remove the link.
+
+Only request previews for public pages. Circle sends the URL to
+[Context.dev](https://context.dev/) for an anonymous scrape. No API key is required.
+Use **Add link** to keep the URL local or if the preview is unavailable.
+Like other issue edits in this demo, links reset on reload.
+
+To try the same endpoint from a terminal, run
+
+```sh
+curl -i http://localhost:3000/api/link-preview \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://nextjs.org/"}'
+```
+
 ## Star History
 
 <a href="https://www.star-history.com/#ln-dev7/circle&Date">

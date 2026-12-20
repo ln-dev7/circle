@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { AssigneeUser } from '../assignee-user';
+import { IssueLinks } from '../issue-links';
 import { ActivityFeed } from './activity-feed';
 import { ContentBlocks } from './content-blocks';
 import { IssuePropertiesPanel } from './issue-properties-panel';
@@ -64,6 +65,8 @@ export default function IssueDetails() {
                <div className="mt-6">
                   <ContentBlocks blocks={detail.description} />
                </div>
+
+               <IssueLinks issue={issue} />
 
                {/* Quick actions */}
                <div className="flex items-center gap-2 mt-6 text-muted-foreground">
