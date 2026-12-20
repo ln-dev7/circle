@@ -1,6 +1,7 @@
 'use client';
 
 import { AssistantMessage } from './agent-conversation';
+import { useWebSearch } from './web-search';
 import { runAgent } from './agent-runner';
 import { InlineText } from '@/components/common/issues/details/content-blocks';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -93,6 +94,7 @@ function ChatComposer({
    large?: boolean;
 }) {
    const [value, setValue] = useState('');
+   const webSearch = useWebSearch(setValue);
 
    const submit = () => {
       if (value.trim() === '') return;
@@ -125,12 +127,18 @@ function ChatComposer({
                   Skills
                   <ChevronDown className="size-3" />
                </DropdownMenuTrigger>
-               <DropdownMenuContent align="start" className="w-48">
+               <DropdownMenuContent
+                  align="start"
+                  className="w-48"
+                  onCloseAutoFocus={webSearch.onCloseAutoFocus}
+               >
+                  {webSearch.menuItem}
                   {agentSkills.map((skill) => (
                      <DropdownMenuItem key={skill}>{skill}</DropdownMenuItem>
                   ))}
                </DropdownMenuContent>
             </DropdownMenu>
+            {webSearch.dialog}
             <div className="flex items-center gap-1">
                <Button variant="ghost" size="icon" className="size-7 text-muted-foreground">
                   <Paperclip className="size-4" />

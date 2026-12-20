@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { useWebSearch } from './web-search';
 import { runAgent, stopAgent } from './agent-runner';
 import { ReactionBar } from '@/components/common/reactions/reaction-bar';
 
@@ -291,6 +292,7 @@ export function AgentComposer({
 }) {
    const { issues } = useIssuesStore();
    const [value, setValue] = useState('');
+   const webSearch = useWebSearch(setValue);
    const [listening, setListening] = useState(false);
    const [mentionIndex, setMentionIndex] = useState(0);
    const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -465,7 +467,12 @@ export function AgentComposer({
                         <Plus className="size-3.5" />
                      </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" side="top">
+                  <DropdownMenuContent
+                     align="end"
+                     side="top"
+                     onCloseAutoFocus={webSearch.onCloseAutoFocus}
+                  >
+                     {webSearch.menuItem}
                      <DropdownMenuItem
                         onClick={() => {
                            setValue((current) => `${current}@`);
@@ -479,6 +486,7 @@ export function AgentComposer({
                      </DropdownMenuItem>
                   </DropdownMenuContent>
                </DropdownMenu>
+               {webSearch.dialog}
                <Button
                   size="xs"
                   variant="ghost"
