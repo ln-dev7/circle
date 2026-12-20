@@ -5,13 +5,15 @@ import { useIssuesStore } from '@/store/issues-store';
 import { Paperclip, Plus } from 'lucide-react';
 import { ReactionBar } from '@/components/common/reactions/reaction-bar';
 import { toast } from 'sonner';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { AssigneeUser } from '../assignee-user';
 import { IssueLinks } from '../issue-links';
 import { ActivityFeed } from './activity-feed';
+import { SubIssueComposer } from './sub-issue-composer';
+import { useSubIssuesStore } from '@/store/sub-issues-store';
 import { ContentBlocks } from './content-blocks';
 import { IssuePropertiesPanel } from './issue-properties-panel';
 import { IssueToolbar } from './issue-toolbar';
@@ -27,6 +29,9 @@ export default function IssueDetails() {
    const { issues } = useIssuesStore();
    const { openPanel } = useRightPanelStore();
    const fileRef = useRef<HTMLInputElement>(null);
+   const { children: createdChildren } = useSubIssuesStore();
+   const [composerOpen, setComposerOpen] = useState(false);
+   useEffect(() => setComposerOpen(false), [issueId]);
 
    const issue = useMemo(
       () => issues.find((candidate) => candidate.identifier === issueId),
@@ -46,9 +51,12 @@ export default function IssueDetails() {
       );
    }
 
-   const subIssues = (detail.subIssueIds ?? [])
+   const subIssues = [...(detail.subIssueIds ?? []), ...(createdChildren[issue.identifier] ?? [])]
       .map((identifier) => issues.find((candidate) => candidate.identifier === identifier))
       .filter((candidate) => candidate !== undefined);
+   const completedSubIssues = subIssues.filter(
+      (subIssue) => subIssue.status.category === 'completed'
+   ).length;
 
    return (
       <div className="w-full h-full flex overflow-hidden">
@@ -92,19 +100,31 @@ export default function IssueDetails() {
 
                {/* Sub-issues */}
                <div className="mt-8">
-                  {subIssues.length > 0 ? (
+                  {subIssues.length > 0 && (
                      <>
-                        <h2 className="text-sm font-medium mb-1">
-                           Sub-issues{' '}
-                           <span className="text-muted-foreground">
-                              {
-                                 subIssues.filter(
-                                    (subIssue) => subIssue.status.category === 'completed'
-                                 ).length
-                              }
-                              /{subIssues.length}
+                        <div className="mb-1 flex items-center gap-2">
+                           <h2 className="text-sm font-medium">
+                              Sub-issues{' '}
+                              <span className="text-muted-foreground">
+                                 {completedSubIssues}/{subIssues.length}
+                              </span>
+                           </h2>
+                           <span className="h-1 w-16 overflow-hidden rounded-full bg-muted">
+                              <span
+                                 className="block h-full rounded-full bg-indigo-500 transition-all"
+                                 style={{
+                                    width: `${Math.round((completedSubIssues / subIssues.length) * 100)}%`,
+                                 }}
+                              />
                            </span>
-                        </h2>
+                           <button
+                              onClick={() => setComposerOpen(true)}
+                              aria-label="Add sub-issue"
+                              className="ml-auto rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                           >
+                              <Plus className="size-4" />
+                           </button>
+                        </div>
                         <div className="flex flex-col border-t border-border/50">
                            {subIssues.map((subIssue) => (
                               <Link
@@ -124,11 +144,19 @@ export default function IssueDetails() {
                            ))}
                         </div>
                      </>
+                  )}
+                  {composerOpen ? (
+                     <SubIssueComposer parent={issue} onClose={() => setComposerOpen(false)} />
                   ) : (
-                     <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-                        <Plus className="size-4" />
-                        Add sub-issues
-                     </button>
+                     subIssues.length === 0 && (
+                        <button
+                           onClick={() => setComposerOpen(true)}
+                           className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+                        >
+                           <Plus className="size-4" />
+                           Add sub-issues
+                        </button>
+                     )
                   )}
                </div>
 

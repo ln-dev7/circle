@@ -13,6 +13,8 @@ import { status } from '@/mock-data/status';
 import { useIssuesStore } from '@/store/issues-store';
 import { useCreateIssueStore } from '@/store/create-issue-store';
 import { toast } from 'sonner';
+import { notifyIssueCreated } from '@/lib/issue-toast';
+import { useParams, useRouter } from 'next/navigation';
 import { v4 as uuidv4 } from 'uuid';
 import { StatusSelector } from './status-selector';
 import { PrioritySelector } from './priority-selector';
@@ -26,6 +28,8 @@ export function CreateNewIssue() {
    const [createMore, setCreateMore] = useState<boolean>(false);
    const { isOpen, defaultStatus, openModal, closeModal } = useCreateIssueStore();
    const { addIssue, getAllIssues } = useIssuesStore();
+   const router = useRouter();
+   const params = useParams<{ orgId?: string }>();
 
    const generateUniqueIdentifier = useCallback(() => {
       const identifiers = getAllIssues().map((issue) => issue.identifier);
@@ -70,8 +74,12 @@ export function CreateNewIssue() {
          toast.error('Title is required');
          return;
       }
-      toast.success('Issue created');
       addIssue(addIssueForm);
+      const created = addIssueForm;
+      notifyIssueCreated(created, () => {
+         closeModal();
+         router.push(`/${params.orgId ?? 'lndev-ui'}/issue/${created.identifier}`);
+      });
       if (!createMore) {
          closeModal();
       }

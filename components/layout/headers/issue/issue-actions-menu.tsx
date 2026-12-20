@@ -61,6 +61,7 @@ import {
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { notifyIssueCreated } from '@/lib/issue-toast';
 
 const copyText = async (label: string, text: string) => {
    try {
@@ -220,12 +221,9 @@ export function IssueActionsMenu({
                            key={label}
                            onClick={() => {
                               const id = createIssue(title);
-                              toast.success(`${id} created`, {
-                                 action: {
-                                    label: 'Open',
-                                    onClick: () => router.push(`/${orgId}/issue/${id}`),
-                                 },
-                              });
+                              notifyIssueCreated({ identifier: id, title }, () =>
+                                 router.push(`/${orgId}/issue/${id}`)
+                              );
                            }}
                         >
                            {label}
