@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Heart } from 'lucide-react';
@@ -24,6 +24,26 @@ import { LabelSelector } from './label-selector';
 import { ranks } from '@/mock-data/issues';
 import { DialogTitle } from '@radix-ui/react-dialog';
 
+/**
+ * Sidebar "new issue" button. It only opens the shared create-issue dialog
+ * (mounted once by CreateIssueModalProvider) so a single dialog exists.
+ */
+export function CreateNewIssueButton() {
+   const { openModal } = useCreateIssueStore();
+   return (
+      <Button
+         className="size-8 shrink-0"
+         variant="secondary"
+         size="icon"
+         aria-label="Create new issue"
+         onClick={() => openModal()}
+      >
+         <RiEditLine />
+      </Button>
+   );
+}
+
+/** The create-issue dialog (mount it once, see CreateIssueModalProvider). */
 export function CreateNewIssue() {
    const [createMore, setCreateMore] = useState<boolean>(false);
    const { isOpen, defaultStatus, openModal, closeModal } = useCreateIssueStore();
@@ -88,11 +108,6 @@ export function CreateNewIssue() {
 
    return (
       <Dialog open={isOpen} onOpenChange={(value) => (value ? openModal() : closeModal())}>
-         <DialogTrigger asChild>
-            <Button className="size-8 shrink-0" variant="secondary" size="icon">
-               <RiEditLine />
-            </Button>
-         </DialogTrigger>
          <DialogContent className="w-full sm:max-w-[750px] p-0 shadow-xl top-[30%]">
             <DialogHeader>
                <DialogTitle>
