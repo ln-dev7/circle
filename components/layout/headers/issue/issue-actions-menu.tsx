@@ -10,6 +10,7 @@ import {
    AlertDialogHeader,
    AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { AddLinkDialog } from '@/components/common/issues/issue-links';
 import { Button } from '@/components/ui/button';
 import {
    Dialog,
@@ -108,6 +109,7 @@ export function IssueActionsMenu({
       const todo = allStatus.find((entry) => entry.id === 'to-do') ?? issue.status;
       addIssue({
          ...issue,
+         links: undefined,
          id: `${Date.now()}`,
          identifier,
          title,
@@ -141,7 +143,6 @@ export function IssueActionsMenu({
    };
 
    const submitDialog = () => {
-      if (dialog === 'link') toast.success('Link added', { description: input });
       if (dialog === 'pr') toast.success(`Pull request #${input.replace('#', '')} linked`);
       setDialog(null);
       setInput('');
@@ -289,7 +290,10 @@ export function IssueActionsMenu({
                </DropdownMenuSub>
                <DropdownMenuItem
                   onClick={() => {
-                     const id = createIssue(`${issue.title} (copy)`, { status: issue.status });
+                     const id = createIssue(`${issue.title} (copy)`, {
+                        status: issue.status,
+                        links: issue.links,
+                     });
                      router.push(`/${orgId}/issue/${id}`);
                      toast.success(`Copied as ${id}`);
                   }}
@@ -405,15 +409,15 @@ export function IssueActionsMenu({
             </AlertDialogContent>
          </AlertDialog>
 
-         <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
+         {dialog === 'link' && <AddLinkDialog issue={issue} onClose={() => setDialog(null)} />}
+         <Dialog
+            open={dialog === 'pr' || dialog === 'history'}
+            onOpenChange={(open) => !open && setDialog(null)}
+         >
             <DialogContent className="sm:max-w-md">
                <DialogHeader>
                   <DialogTitle>
-                     {dialog === 'link'
-                        ? 'Add link'
-                        : dialog === 'pr'
-                          ? 'Link a pull request'
-                          : 'Description history'}
+                     {dialog === 'pr' ? 'Link a pull request' : 'Description history'}
                   </DialogTitle>
                   <DialogDescription>
                      {dialog === 'history'
@@ -457,9 +461,7 @@ export function IssueActionsMenu({
                         autoFocus
                         value={input}
                         onChange={(event) => setInput(event.target.value)}
-                        placeholder={
-                           dialog === 'link' ? 'https://…' : 'Pull request number, e.g. #1287'
-                        }
+                        placeholder="Pull request number, e.g. #1287"
                      />
                      <Button type="submit" disabled={!input.trim()}>
                         Add

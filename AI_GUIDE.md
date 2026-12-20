@@ -5,10 +5,10 @@
 > plug a real API behind the UI, and how to extract a single feature into another project.
 
 Circle is a **Linear-inspired project management interface**: issues, projects, teams,
-cycles, members, documents and notifications — built as a **pure front-end template**.
-There is **no backend, no API, no database and no authentication**: every piece of data
-is fake, defined in TypeScript files under `mock-data/`, and all mutations happen
-in-memory through Zustand stores.
+cycles, members, documents and notifications.
+Workspace data starts in `mock-data/` and edits live in Zustand, without a database
+or authentication. The optional issue link preview uses `POST /api/link-preview`
+to request public page metadata from Context.dev. Plain links stay in memory.
 
 ## Tech stack
 

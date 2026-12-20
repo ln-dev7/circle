@@ -1,3 +1,4 @@
+import { AddLinkDialog } from './issue-links';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import {
    ContextMenuContent,
@@ -47,6 +48,8 @@ interface IssueContextMenuProps {
 }
 
 export function IssueContextMenu({ issueId }: IssueContextMenuProps) {
+   const openLinkAfterClose = React.useRef(false);
+   const [addingLink, setAddingLink] = useState(false);
    const [isSubscribed, setIsSubscribed] = useState(false);
    const [isFavorite, setIsFavorite] = useState(false);
 
@@ -119,10 +122,6 @@ export function IssueContextMenu({ issueId }: IssueContextMenuProps) {
       toast.success('Due date set to 7 days from now');
    };
 
-   const handleAddLink = () => {
-      toast.success('Link added');
-   };
-
    const handleMakeCopy = () => {
       toast.success('Issue copied');
    };
@@ -162,8 +161,16 @@ export function IssueContextMenu({ issueId }: IssueContextMenuProps) {
       toast.success('Reminder set');
    };
 
-   return (
-      <ContextMenuContent className="w-64">
+   const menu = (
+      <ContextMenuContent
+         className="w-64"
+         onCloseAutoFocus={(event) => {
+            if (!openLinkAfterClose.current) return;
+            event.preventDefault();
+            openLinkAfterClose.current = false;
+            setAddingLink(true);
+         }}
+      >
          <ContextMenuGroup>
             <ContextMenuSub>
                <ContextMenuSubTrigger>
@@ -271,9 +278,13 @@ export function IssueContextMenu({ issueId }: IssueContextMenuProps) {
 
             <ContextMenuSeparator />
 
-            <ContextMenuItem onClick={handleAddLink}>
+            <ContextMenuItem
+               onSelect={() => {
+                  openLinkAfterClose.current = true;
+               }}
+               disabled={!issueId}
+            >
                <LinkIcon className="size-4" /> Add link...
-               <ContextMenuShortcut>Ctrl L</ContextMenuShortcut>
             </ContextMenuItem>
 
             <ContextMenuSub>
@@ -350,5 +361,13 @@ export function IssueContextMenu({ issueId }: IssueContextMenuProps) {
             <ContextMenuShortcut>⌘⌫</ContextMenuShortcut>
          </ContextMenuItem>
       </ContextMenuContent>
+   );
+
+   const issue = addingLink && issueId && getIssueById(issueId);
+   return (
+      <>
+         {menu}
+         {issue && <AddLinkDialog issue={issue} onClose={() => setAddingLink(false)} />}
+      </>
    );
 }

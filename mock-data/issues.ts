@@ -1,3 +1,4 @@
+import type { IssueLink } from '@/lib/issue-links';
 import { LexoRank } from '@/lib/utils';
 import { LabelInterface, labels } from './labels';
 import { Priority, priorities } from './priorities';
@@ -6,6 +7,7 @@ import { Status, status, StatusCategory } from './status';
 import { User, users } from './users';
 
 export interface Issue {
+   links?: IssueLink[];
    id: string;
    identifier: string;
    title: string;
