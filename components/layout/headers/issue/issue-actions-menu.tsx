@@ -40,6 +40,13 @@ import { useIssuesStore } from '@/store/issues-store';
 import { addDays, format } from 'date-fns';
 import {
    AlarmClock,
+   Check,
+   CircleSlash,
+   FileStack,
+   Hammer,
+   Rocket,
+   Sparkles,
+   UsersRound,
    Bell,
    BellOff,
    CalendarDays,
@@ -62,6 +69,17 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { notifyIssueCreated } from '@/lib/issue-toast';
+import { runAgent } from '@/components/common/agent/agent-runner';
+import { getScopedAnswer } from '@/mock-data/agent-context';
+import { labels as allLabels } from '@/mock-data/labels';
+import { priorities } from '@/mock-data/priorities';
+import { releases } from '@/mock-data/releases';
+import { teams } from '@/mock-data/teams';
+import { useAgentChatStore } from '@/store/agent-chat-store';
+import { useAgentPanelStore } from '@/store/agent-panel-store';
+import { useRightPanelStore } from '@/store/right-panel-store';
+import { useWorkbenchStore } from '@/store/workbench-store';
+import { useEffect } from 'react';
 
 const copyText = async (label: string, text: string) => {
    try {
@@ -104,6 +122,91 @@ export function IssueActionsMenu({
    const [confirmDelete, setConfirmDelete] = useState(false);
    const [dialog, setDialog] = useState<DialogKind>(null);
    const [input, setInput] = useState('');
+   const [teamId, setTeamId] = useState(teams[0].id);
+   const [releaseId, setReleaseId] = useState<string | null>(null);
+   const { openPanelOfType } = useRightPanelStore();
+   const { dockedChatId, setDockedChat } = useAgentPanelStore();
+   const { sendMessage } = useAgentChatStore();
+   const { openTab } = useWorkbenchStore();
+
+   const openInWorkbench = () => {
+      openTab(issue.identifier);
+      router.push(`/${orgId}/workbench`);
+   };
+
+   const findSuggestions = () => {
+      openPanelOfType('agent');
+      const prompt = 'Find related issues and suggest labels, owner and priority';
+      const answer = getScopedAnswer('find related issues', { kind: 'issue', issue }, issues);
+      if (!answer) return;
+      const result = sendMessage(prompt, {
+         chatId: dockedChatId,
+         activate: false,
+         reply: answer.reply,
+         steps: answer.steps,
+         context: {
+            kind: 'issue',
+            label: `${issue.identifier} ${issue.title}`,
+            ref: issue.identifier,
+         },
+      });
+      if (result.chatId !== dockedChatId) setDockedChat(result.chatId);
+      runAgent(result.chatId, result.assistantMessageId, answer.reply, prompt, answer.steps);
+   };
+
+   const clearField = (field: 'assignee' | 'priority' | 'labels' | 'project' | 'cycle' | 'dueDate') => {
+      const patch =
+         field === 'assignee'
+            ? { assignee: null }
+            : field === 'priority'
+              ? {
+                   priority:
+                      priorities.find((entry) => entry.id === 'no-priority') ?? issue.priority,
+                }
+              : field === 'labels'
+                ? { labels: [] }
+                : field === 'project'
+                  ? { project: undefined }
+                  : field === 'cycle'
+                    ? { cycleId: '' }
+                    : { dueDate: undefined };
+      updateIssue(issue.id, patch);
+      toast.success(
+         {
+            assignee: 'Assignee removed',
+            priority: 'Priority removed',
+            labels: 'Labels removed',
+            project: 'Removed from project',
+            cycle: 'Removed from cycle',
+            dueDate: 'Due date removed',
+         }[field]
+      );
+   };
+
+   // Shortcuts (ignored while typing): ⌘⌥J workbench, ⇧S subscribe, ⌘⌫ delete.
+   useEffect(() => {
+      const onKeyDown = (event: KeyboardEvent) => {
+         const target = event.target as HTMLElement | null;
+         if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+         const mod = event.metaKey || event.ctrlKey;
+         if (mod && event.altKey && event.code === 'KeyJ') {
+            event.preventDefault();
+            openInWorkbench();
+         } else if (event.shiftKey && !mod && event.code === 'KeyS') {
+            event.preventDefault();
+            setSubscribed((value) => {
+               toast.success(value ? 'Unsubscribed' : 'Subscribed to updates');
+               return !value;
+            });
+         } else if (mod && event.key === 'Backspace') {
+            event.preventDefault();
+            setConfirmDelete(true);
+         }
+      };
+      window.addEventListener('keydown', onKeyDown);
+      return () => window.removeEventListener('keydown', onKeyDown);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [issue.identifier]);
 
    const createIssue = (title: string, extra: Partial<Issue> = {}) => {
       const identifier = nextIdentifier(issues);
@@ -165,10 +268,33 @@ export function IssueActionsMenu({
             >
                <MoreHorizontal className="size-3.5" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-60">
+            <DropdownMenuContent align="start" className="w-64">
+               <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="gap-2">
+                     <UsersRound className="size-4" /> Team
+                     <DropdownMenuShortcut>⌘⇧M</DropdownMenuShortcut>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-52">
+                     {teams.map((team) => (
+                        <DropdownMenuItem
+                           key={team.id}
+                           onClick={() => {
+                              if (team.id === teamId) return;
+                              setTeamId(team.id);
+                              toast.success(`${issue.identifier} moved to ${team.name}`);
+                           }}
+                        >
+                           <span>{team.icon}</span>
+                           <span className="flex-1 truncate">{team.name}</span>
+                           {team.id === teamId && <Check className="size-3.5" />}
+                        </DropdownMenuItem>
+                     ))}
+                  </DropdownMenuSubContent>
+               </DropdownMenuSub>
                <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="gap-2">
                      <CalendarDays className="size-4" /> Due date
+                     <DropdownMenuShortcut>⇧D</DropdownMenuShortcut>
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
                      <DropdownMenuItem onClick={() => setDueDate(today)}>Today</DropdownMenuItem>
@@ -186,6 +312,55 @@ export function IssueActionsMenu({
                            <DropdownMenuSeparator />
                            <DropdownMenuItem onClick={() => setDueDate(null)}>
                               Remove due date
+                           </DropdownMenuItem>
+                        </>
+                     )}
+                  </DropdownMenuSubContent>
+               </DropdownMenuSub>
+               <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="gap-2">
+                     <Rocket className="size-4" /> Release
+                     <DropdownMenuShortcut>⌥R</DropdownMenuShortcut>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-52">
+                     <DropdownMenuItem
+                        onClick={() => {
+                           setReleaseId('next');
+                           toast.success(`${issue.identifier} added to the next release`);
+                        }}
+                     >
+                        <Rocket className="size-4 text-indigo-500" />
+                        <span className="flex-1">Next release</span>
+                        {releaseId === 'next' && <Check className="size-3.5" />}
+                     </DropdownMenuItem>
+                     <DropdownMenuSeparator />
+                     {releases.slice(0, 5).map((release) => (
+                        <DropdownMenuItem
+                           key={release.id}
+                           onClick={() => {
+                              setReleaseId(release.id);
+                              toast.success(`${issue.identifier} added to ${release.version}`, {
+                                 action: {
+                                    label: 'View release',
+                                    onClick: () => router.push(`/${orgId}/release/${release.id}`),
+                                 },
+                              });
+                           }}
+                        >
+                           <span className="flex-1 font-mono text-xs">{release.version}</span>
+                           {releaseId === release.id && <Check className="size-3.5" />}
+                        </DropdownMenuItem>
+                     ))}
+                     {releaseId && (
+                        <>
+                           <DropdownMenuSeparator />
+                           <DropdownMenuItem
+                              onClick={() => {
+                                 setReleaseId(null);
+                                 toast.success('Removed from release');
+                              }}
+                           >
+                              Remove from release
                            </DropdownMenuItem>
                         </>
                      )}
@@ -245,6 +420,40 @@ export function IssueActionsMenu({
                      </DropdownMenuItem>
                   </DropdownMenuSubContent>
                </DropdownMenuSub>
+               <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="gap-2">
+                     <CircleSlash className="size-4" /> Remove
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-52">
+                     <DropdownMenuItem
+                        disabled={!issue.assignee}
+                        onClick={() => clearField('assignee')}
+                     >
+                        Assignee
+                     </DropdownMenuItem>
+                     <DropdownMenuItem
+                        disabled={issue.priority.id === 'no-priority'}
+                        onClick={() => clearField('priority')}
+                     >
+                        Priority
+                     </DropdownMenuItem>
+                     <DropdownMenuItem
+                        disabled={issue.labels.length === 0}
+                        onClick={() => clearField('labels')}
+                     >
+                        All labels
+                     </DropdownMenuItem>
+                     <DropdownMenuItem disabled={!issue.project} onClick={() => clearField('project')}>
+                        From project
+                     </DropdownMenuItem>
+                     <DropdownMenuItem disabled={!issue.cycleId} onClick={() => clearField('cycle')}>
+                        From cycle
+                     </DropdownMenuItem>
+                     <DropdownMenuItem disabled={!issue.dueDate} onClick={() => clearField('dueDate')}>
+                        Due date
+                     </DropdownMenuItem>
+                  </DropdownMenuSubContent>
+               </DropdownMenuSub>
                <DropdownMenuSeparator />
                <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="gap-2">
@@ -300,6 +509,44 @@ export function IssueActionsMenu({
                </DropdownMenuItem>
                <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="gap-2">
+                     <FileStack className="size-4" /> Apply template
+                     <DropdownMenuShortcut>⌘⌥T</DropdownMenuShortcut>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-52">
+                     {(
+                        [
+                           ['Bug report', 'bug', 'high'],
+                           ['Feature request', 'feature', 'medium'],
+                           ['Documentation', 'documentation', 'low'],
+                           ['Performance', 'performance', 'high'],
+                        ] as const
+                     ).map(([name, labelId, priorityId]) => (
+                        <DropdownMenuItem
+                           key={name}
+                           onClick={() => {
+                              const label = allLabels.find((entry) => entry.id === labelId);
+                              const priority = priorities.find((entry) => entry.id === priorityId);
+                              updateIssue(issue.id, {
+                                 labels:
+                                    label && !issue.labels.some((entry) => entry.id === label.id)
+                                       ? [...issue.labels, label]
+                                       : issue.labels,
+                                 ...(priority && issue.priority.id === 'no-priority'
+                                    ? { priority }
+                                    : {}),
+                              });
+                              toast.success(`“${name}” template applied`, {
+                                 description: `${label?.name ?? ''} label${priority && issue.priority.id === 'no-priority' ? ` · ${priority.name} priority` : ''}`,
+                              });
+                           }}
+                        >
+                           {name}
+                        </DropdownMenuItem>
+                     ))}
+                  </DropdownMenuSubContent>
+               </DropdownMenuSub>
+               <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="gap-2">
                      <ExternalLink className="size-4" /> Open in
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -321,6 +568,10 @@ export function IssueActionsMenu({
                   <Star className="size-4" /> {favorite ? 'Unfavorite' : 'Favorite'}
                   <DropdownMenuShortcut>⌥F</DropdownMenuShortcut>
                </DropdownMenuItem>
+               <DropdownMenuItem onClick={openInWorkbench}>
+                  <Hammer className="size-4" /> Open in workbench
+                  <DropdownMenuShortcut>⌘⌥J</DropdownMenuShortcut>
+               </DropdownMenuItem>
                <DropdownMenuItem
                   onClick={() => {
                      setSubscribed((value) => !value);
@@ -334,6 +585,7 @@ export function IssueActionsMenu({
                <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="gap-2">
                      <AlarmClock className="size-4" /> Remind me
+                     <DropdownMenuShortcut>⇧H</DropdownMenuShortcut>
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
                      {['In one hour', 'Tomorrow morning', 'Next week'].map((label) => (
@@ -351,6 +603,9 @@ export function IssueActionsMenu({
                   </DropdownMenuSubContent>
                </DropdownMenuSub>
                <DropdownMenuSeparator />
+               <DropdownMenuItem onClick={findSuggestions}>
+                  <Sparkles className="size-4" /> Find suggestions
+               </DropdownMenuItem>
                <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="gap-2">
                      <Play className="size-4" /> Run automation…
