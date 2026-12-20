@@ -12,6 +12,26 @@ Project management interface inspired by Linear. Built with Next.js and shadcn/u
 
 > The BaseUI code is available on [Square UI Pro](https://pro.lndevui.com/templates/circle-baseui).
 
+## Find a reference in Agent
+
+Start Circle using the installation steps below and open [Agent](http://localhost:3000/lndev-ui/agent).
+Write a draft, then choose **Skills → Search the web**. Search for
+`React server components documentation` and choose **Insert link** to append a source
+without sending your draft. In the Agent side panel, open the same search from **+**.
+
+Circle sends the submitted search terms to [Context.dev](https://context.dev/) using
+anonymous web search. Keep private information out of the search field. Your draft,
+chat history and issue details stay in Circle. Search needs an internet connection
+and works without an API key. Agent replies are still simulated.
+
+To run the search directly with the dev server running, use
+
+```sh
+curl http://localhost:3000/api/web-search \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"React server components documentation"}'
+```
+
 ## 🛠️ Technologies
 
 - **Framework**: [Next.js](https://nextjs.org/)
