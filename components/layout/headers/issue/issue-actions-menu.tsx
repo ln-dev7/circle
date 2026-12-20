@@ -235,6 +235,7 @@ export function IssueActionsMenu({
    const setQuery = (key: string) => (value: string) =>
       setSearch((current) => ({ ...current, [key]: value }));
    const [now, setNow] = useState(() => new Date());
+   const [menuOpen, setMenuOpen] = useState(false);
 
    const url = () => `${window.location.origin}/${orgId}/issue/${issue.identifier}`;
    const branch = branchNameFor(issue);
@@ -463,7 +464,9 @@ export function IssueActionsMenu({
    return (
       <>
          <DropdownMenu
+            open={menuOpen}
             onOpenChange={(open) => {
+               setMenuOpen(open);
                if (open) {
                   setNow(new Date());
                   setSearch({});
@@ -520,7 +523,11 @@ export function IssueActionsMenu({
                         placeholder="Try: 24h, 7 days, Feb 9"
                         value={query('due')}
                         onChange={setQuery('due')}
-                        onEnter={() => parsedDue && setDueDate(parsedDue)}
+                        onEnter={() => {
+                           if (!parsedDue) return;
+                           setDueDate(parsedDue);
+                           setMenuOpen(false);
+                        }}
                      />
                      {parsedDue && (
                         <DropdownMenuItem onClick={() => setDueDate(parsedDue)}>
@@ -963,7 +970,11 @@ export function IssueActionsMenu({
                         placeholder="Try: 4 pm, 2 days, in 5 weeks…"
                         value={query('remind')}
                         onChange={setQuery('remind')}
-                        onEnter={() => parsedRemind && remind(parsedRemind)}
+                        onEnter={() => {
+                           if (!parsedRemind) return;
+                           remind(parsedRemind);
+                           setMenuOpen(false);
+                        }}
                      />
                      {parsedRemind && (
                         <DropdownMenuItem onClick={() => remind(parsedRemind)}>
