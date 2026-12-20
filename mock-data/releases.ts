@@ -109,3 +109,69 @@ export const releases: Release[] = built.reverse();
 export function getReleaseById(id: string): Release | undefined {
    return releases.find((release) => release.id === id);
 }
+
+/* -------------------------------------------------------------------------- */
+/*                     Pipelines (issue menu › Release)                       */
+/* -------------------------------------------------------------------------- */
+
+export interface PipelineRelease {
+   id: string;
+   name: string;
+   date: string; // ISO date
+   status: 'planned' | 'completed';
+}
+
+export interface ReleasePipeline {
+   id: string;
+   name: string;
+   releases: PipelineRelease[];
+}
+
+const shortHash = (seed: string) => hash(seed).toString(16).padStart(8, '0').slice(-7);
+
+/** Continuous-deployment pipelines get commit-hash releases, others semver. */
+function pipelineReleases(
+   name: string,
+   kind: 'semver' | 'commit',
+   start: string
+): PipelineRelease[] {
+   const base = new Date(`${start}T12:00:00Z`);
+   return Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(base);
+      date.setUTCDate(base.getUTCDate() - index * (kind === 'commit' ? 1 : 9));
+      return {
+         id: `${name}-${index}`,
+         name: kind === 'commit' ? shortHash(`${name}-${index}`) : `v1.${8 - index}.0`,
+         date: date.toISOString().slice(0, 10),
+         status: index === 0 && kind === 'semver' ? 'planned' : 'completed',
+      };
+   });
+}
+
+export const releasePipelines: ReleasePipeline[] = [
+   {
+      id: 'lndev-ui',
+      name: releasePipeline,
+      releases: [
+         { id: 'v0.6.0', name: 'v0.6.0', date: '2026-12-29', status: 'planned' },
+         ...releases.map<PipelineRelease>((release) => ({
+            id: release.id,
+            name: release.version,
+            date: release.releasedAt,
+            status: 'completed',
+         })),
+      ],
+   },
+   {
+      id: 'docs-site',
+      name: 'Docs site',
+      releases: pipelineReleases('docs-site', 'commit', '2026-12-18'),
+   },
+   {
+      id: 'playground',
+      name: 'Playground',
+      releases: pipelineReleases('playground', 'commit', '2026-12-17'),
+   },
+   { id: 'cli', name: 'CLI', releases: pipelineReleases('cli', 'semver', '2026-12-24') },
+   { id: 'icons', name: 'Icons', releases: pipelineReleases('icons', 'semver', '2026-12-22') },
+];
