@@ -7,6 +7,9 @@ interface AgentPanelState {
    floatingOpen: boolean;
    floatingExpanded: boolean;
    floatingChatId: string | null;
+   /** True while a docked Agent panel is on screen (hides the floating launcher). */
+   dockedVisible: boolean;
+   setDockedVisible: (visible: boolean) => void;
    setDockedChat: (chatId: string | null) => void;
    setFloatingChat: (chatId: string | null) => void;
    setFloatingOpen: (open: boolean) => void;
@@ -20,6 +23,9 @@ export const useAgentPanelStore = create<AgentPanelState>((set) => ({
    floatingOpen: false,
    floatingExpanded: false,
    floatingChatId: null,
+   dockedVisible: false,
+   setDockedVisible: (dockedVisible) =>
+      set(dockedVisible ? { dockedVisible, floatingOpen: false } : { dockedVisible }),
    setDockedChat: (dockedChatId) => set({ dockedChatId }),
    setFloatingChat: (floatingChatId) => set({ floatingChatId }),
    setFloatingOpen: (floatingOpen) => set({ floatingOpen }),

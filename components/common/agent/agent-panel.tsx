@@ -89,7 +89,12 @@ function useOpenInWorkbench() {
  * the header "Agent" button: contextual conversation + "Open in workbench".
  */
 export function AgentDockedPanel() {
-   const { dockedChatId, setDockedChat } = useAgentPanelStore();
+   const { dockedChatId, setDockedChat, setDockedVisible } = useAgentPanelStore();
+   // While docked, the floating launcher steps aside (Linear behaviour).
+   useEffect(() => {
+      setDockedVisible(true);
+      return () => setDockedVisible(false);
+   }, [setDockedVisible]);
    const { closePanel } = useRightPanelStore();
    const { scope, context } = useAgentScope();
    const openInWorkbench = useOpenInWorkbench();
@@ -149,6 +154,7 @@ export function AgentFloatingWidget() {
       setFloatingOpen,
       toggleFloating,
       toggleFloatingExpanded,
+      dockedVisible,
    } = useAgentPanelStore();
    const { chats } = useAgentChatStore();
    const { scope, context } = useAgentScope();
@@ -161,6 +167,8 @@ export function AgentFloatingWidget() {
       const onKeyDown = (event: KeyboardEvent) => {
          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'j') {
             event.preventDefault();
+            // The docked panel already holds the conversation.
+            if (useAgentPanelStore.getState().dockedVisible) return;
             toggleFloating();
          }
       };
@@ -168,7 +176,7 @@ export function AgentFloatingWidget() {
       return () => window.removeEventListener('keydown', onKeyDown);
    }, [toggleFloating]);
 
-   if (hidden) return null;
+   if (hidden || dockedVisible) return null;
 
    return (
       <>
