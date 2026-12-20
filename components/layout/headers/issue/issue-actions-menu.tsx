@@ -119,7 +119,7 @@ import {
    Zap,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 /* --------------------------------- Helpers -------------------------------- */
@@ -146,7 +146,14 @@ const dayHint = (date: Date, now: Date) =>
    format(date, date.getFullYear() === now.getFullYear() ? 'EEE, d MMM' : 'EEE, d MMM, yyyy');
 const timeHint = (date: Date) => format(date, 'EEE, d MMM, h:mm a');
 
-/** Search field at the top of a sub-menu; keys stay in the field except navigation. */
+/** Search fields currently on screen; the deepest (last opened) one gets typed keys. */
+const searchStack: HTMLInputElement[] = [];
+
+/**
+ * Search field at the top of a sub-menu. Typing goes to the deepest open
+ * sub-menu's field even when the pointer (and Radix focus) is on a menu
+ * item, so "Due date → type 7 days → Enter" always works.
+ */
 function MenuSearch({
    placeholder,
    value,
@@ -158,9 +165,33 @@ function MenuSearch({
    onChange: (value: string) => void;
    onEnter?: () => void;
 }) {
+   const ref = useRef<HTMLInputElement>(null);
+
+   useEffect(() => {
+      const input = ref.current;
+      if (!input) return;
+      searchStack.push(input);
+      const onKeyDown = (event: KeyboardEvent) => {
+         if (searchStack[searchStack.length - 1] !== input) return;
+         if (document.activeElement === input) return;
+         const printable =
+            event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey;
+         if (!printable && event.key !== 'Backspace') return;
+         event.stopPropagation();
+         input.focus();
+      };
+      window.addEventListener('keydown', onKeyDown, true);
+      return () => {
+         window.removeEventListener('keydown', onKeyDown, true);
+         const index = searchStack.indexOf(input);
+         if (index !== -1) searchStack.splice(index, 1);
+      };
+   }, []);
+
    return (
       <div className="-mx-1 -mt-1 mb-1 border-b px-3 py-2">
          <input
+            ref={ref}
             autoFocus
             value={value}
             onChange={(event) => onChange(event.target.value)}
