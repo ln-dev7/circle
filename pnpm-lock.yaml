@@ -189,6 +189,9 @@ importers:
       typescript:
         specifier: ^5
         version: 5.7.3
+      vibegarden:
+        specifier: ^0.6.23
+        version: 0.6.23
 
 packages:
 
@@ -3287,6 +3290,11 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
+  typescript@6.0.3:
+    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
   unbox-primitive@1.1.0:
     resolution: {integrity: sha512-nWJ91DjeOkej/TA8pXQ3myruKpKEYgqvpw9lz4OPHj/NWFNluYrjbz9j01CJ8yKQd2g4jFoOkINCTW2I5LEEyw==}
     engines: {node: '>= 0.4'}
@@ -3325,6 +3333,11 @@ packages:
 
   uuid@11.1.0:
     resolution: {integrity: sha512-0/A9rDy9P7cJ+8w1c9WD9V//9Wj15Ce2MPz8Ri6032usz+NfePxx5AcN3bN+r6ZL6jEo066/yNYB3tn4pQEx+A==}
+    hasBin: true
+
+  vibegarden@0.6.23:
+    resolution: {integrity: sha512-Mg9vyD2VpDUIzcTQNrplGR8reN/8B0m82MYOC2cBHZN/4U2qjb6X9+IdENphRL317MHW+Moie1CBY+mN/sdOWw==}
+    engines: {node: '>=20'}
     hasBin: true
 
   victory-vendor@36.9.2:
@@ -6564,6 +6577,8 @@ snapshots:
 
   typescript@5.7.3: {}
 
+  typescript@6.0.3: {}
+
   unbox-primitive@1.1.0:
     dependencies:
       call-bound: 1.0.3
@@ -6598,6 +6613,10 @@ snapshots:
       react: 19.0.1
 
   uuid@11.1.0: {}
+
+  vibegarden@0.6.23:
+    dependencies:
+      typescript: 6.0.3
 
   victory-vendor@36.9.2:
     dependencies:

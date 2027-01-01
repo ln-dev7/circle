@@ -72,6 +72,7 @@
     "lint-staged": "^15.4.3",
     "prettier": "^3.5.2",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vibegarden": "^0.6.23"
   }
 }
